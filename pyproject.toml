@@ -1,0 +1,77 @@
+[project]
+name = "metar-mcp-copilot"
+version = "0.1.0"
+description = "A Model Context Protocol toolkit for building flight dispatch AI copilots — weather, NOTAMs, ADS-B, airport data."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Louis Angleys", email = "louis.angleys@icloud.com" }
+]
+keywords = ["mcp", "aviation", "metar", "taf", "notam", "adsb", "llm", "agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "mcp[cli]>=1.0.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+agent = [
+    "anthropic>=0.39.0",
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-httpx>=0.30.0",
+    "ruff>=0.5.0",
+    "mypy>=1.10.0",
+]
+
+[project.scripts]
+mcp-metar-taf = "src.mcp_servers.metar_taf.server:main"
+mcp-notam = "src.mcp_servers.notam.server:main"
+mcp-airport-data = "src.mcp_servers.airport_data.server:main"
+mcp-flight-tracking = "src.mcp_servers.flight_tracking.server:main"
+mcp-fuel-altn = "src.mcp_servers.fuel_altn.server:main"
+
+[project.urls]
+Homepage = "https://github.com/louisangl/metar-mcp-copilot"
+Repository = "https://github.com/louisangl/metar-mcp-copilot"
+Issues = "https://github.com/louisangl/metar-mcp-copilot/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "RUF"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true

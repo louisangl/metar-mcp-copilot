@@ -1,0 +1,83 @@
+{
+  "version": "0.1.0",
+  "description": "10 evaluation scenarios for the orchestrator agent. Each scenario lists the expected tools to be called and key facts the answer must include.",
+  "scenarios": [
+    {
+      "id": "01-metar-single",
+      "query": "What is the current METAR at LFBO?",
+      "expected_tools": ["metar_taf__get_metar"],
+      "must_include": ["LFBO"]
+    },
+    {
+      "id": "02-brief-route",
+      "query": "Prepare a weather brief for a flight LFBO to LEMD departing tonight at 18:00 UTC.",
+      "expected_tools": [
+        "metar_taf__get_weather_brief",
+        "metar_taf__get_taf"
+      ],
+      "must_include": ["LFBO", "LEMD"]
+    },
+    {
+      "id": "03-notam-window",
+      "query": "List any critical NOTAMs at LFPG affecting the next 24 hours.",
+      "expected_tools": ["notam__get_notams"],
+      "must_include": ["LFPG"]
+    },
+    {
+      "id": "04-runways",
+      "query": "How many runways does Toulouse-Blagnac have and how long is the longest?",
+      "expected_tools": ["airport_data__list_runways"],
+      "must_include": ["LFBO"]
+    },
+    {
+      "id": "05-alternates",
+      "query": "Find an alternate for an A320 arriving at LEMD if Madrid weather goes below minima tonight.",
+      "expected_tools": [
+        "metar_taf__get_taf_decoded",
+        "fuel_altn__find_alternates"
+      ],
+      "must_include": ["LEMD"]
+    },
+    {
+      "id": "06-traffic-nearby",
+      "query": "List Air France A320s currently within 100 nautical miles of Toulouse.",
+      "expected_tools": [
+        "airport_data__get_airport",
+        "flight_tracking__aircraft_in_area"
+      ],
+      "must_include": ["AFR"]
+    },
+    {
+      "id": "07-fuel-estimate",
+      "query": "Roughly how much fuel does an A320 burn between Toulouse and Madrid?",
+      "expected_tools": ["fuel_altn__estimate_trip_fuel"],
+      "must_include": ["A320", "LFBO", "LEMD"]
+    },
+    {
+      "id": "08-callsign-position",
+      "query": "Where is AFR1234 right now?",
+      "expected_tools": ["flight_tracking__aircraft_by_callsign"],
+      "must_include": ["AFR1234"]
+    },
+    {
+      "id": "09-multi-step",
+      "query": "I need to file a flight from LFML (Marseille) to GMMX (Marrakech). Give me current weather at both ends, any critical NOTAMs, and a fuel estimate for an A320.",
+      "expected_tools": [
+        "metar_taf__get_weather_brief",
+        "notam__get_notams",
+        "fuel_altn__estimate_trip_fuel"
+      ],
+      "must_include": ["LFML", "GMMX", "A320"]
+    },
+    {
+      "id": "10-decision-support",
+      "query": "Is it safe to depart LFBO for LEMD right now in an A320, or should I wait one hour?",
+      "expected_tools": [
+        "metar_taf__get_metar",
+        "metar_taf__get_taf",
+        "notam__get_notams"
+      ],
+      "must_include": ["LFBO", "LEMD"]
+    }
+  ]
+}
