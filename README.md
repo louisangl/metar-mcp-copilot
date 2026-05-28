@@ -1,4 +1,4 @@
-# ✈️ metar-mcp-copilot
+# metar-mcp-copilot
 
 > A Model Context Protocol (MCP) toolkit for building flight dispatch AI copilots.
 > Aggregates aviation weather (METAR/TAF), NOTAMs, ADS-B traffic, and airport data into a unified agent interface.
