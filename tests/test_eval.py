@@ -5,10 +5,19 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 
+import pytest
 from mcp import Client
 
 from metar_copilot.agent.orchestrator import SEP, SERVERS, AgentResult, ToolCallRecord
-from metar_copilot.eval import Scenario, load_scenarios, normalize, render_markdown, score
+from metar_copilot.common import airports
+from metar_copilot.eval import (
+    Scenario,
+    load_scenarios,
+    misnamed_airports,
+    normalize,
+    render_markdown,
+    score,
+)
 
 SCENARIOS = Path(__file__).parent.parent / "examples" / "scenarios.json"
 
@@ -68,3 +77,32 @@ async def test_scenario_file_only_references_existing_tools():
     assert len({s.id for s in scenarios}) == len(scenarios)
     referenced = {tool for s in scenarios for group in s.expected_tools for tool in group}
     assert referenced <= known, referenced - known
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        ("Latest METAR for LFBO (Le Bourget, France):", ["LFBO (Le Bourget, France)"]),
+        ("### Departure: LFBO (Marina di Campo, Italy)", ["LFBO (Marina di Campo, Italy)"]),
+        ("**LFBO (Toulouse):** MVFR", []),
+        ("Toulouse-Blagnac (LFBO) has 2 runways", []),
+        ("Pour un atterrissage à Marseille (LFML) en A320", []),
+        ("1. **LEZG - Zaragoza** (134 nm)", []),
+        ("LEMD (Madrid-Barajas, Spain)", []),
+        ("LFBO (MVFR, 11:30 UTC) and LEMD (VFR)", []),  # no proper noun: not a name
+        ("Route LFBO - LEMD tonight", []),  # a code is not a name
+        ("Madrid (LFBO)", ["LFBO (Madrid)"]),
+        ("GMMX (Marrakech)", []),  # spelling variant of 'Marrakesh'
+        ("for LFML or GMMX (FAA credentials required for non-Canadian airports)", []),
+    ],
+)
+async def test_misnamed_airports(ourairports: None, answer: str, expected: list[str]):
+    db = await airports.load()
+    assert misnamed_airports(answer, db) == expected
+
+
+async def test_invented_name_fails_the_scenario(ourairports: None):
+    db = await airports.load()
+    sc = Scenario(id="01", query="q", expected_tools=[["m__get_metar"]], must_include=["LFBO"])
+    s = score(sc, result("METAR for LFBO (Le Bourget):", "m__get_metar"), db=db)
+    assert s.tools_ok and s.facts_ok and not s.passed

@@ -43,7 +43,7 @@ def data_dir() -> Path:
     return Path(os.environ.get("METAR_COPILOT_DATA_DIR") or default)
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     """Casefold and strip accents, so 'Barajas' matches 'barajas' and 'Orléans' 'orleans'."""
     norm = unicodedata.normalize("NFKD", text.casefold())
     return "".join(c for c in norm if not unicodedata.combining(c))
@@ -180,7 +180,7 @@ class AirportDB:
 
     def search(self, query: str, limit: int = 5) -> list[Airport]:
         """Rank airports for a free-text query (code, name, city, keywords)."""
-        q = _fold(query.strip())
+        q = fold(query.strip())
         if not q:
             return []
         exact = self.get(query)
@@ -201,7 +201,7 @@ class AirportDB:
         for a in self.airports:
             if a.type == "closed" or (fuzzy and not a.scheduled_service):
                 continue
-            haystack = _fold(f"{a.name} {a.municipality} {a.keywords}")
+            haystack = fold(f"{a.name} {a.municipality} {a.keywords}")
             if fuzzy:
                 words = re.findall(r"\w+", haystack)
                 if not all(get_close_matches(t, words, n=1, cutoff=0.8) for t in tokens):
@@ -209,7 +209,7 @@ class AirportDB:
             elif not all(t in haystack for t in tokens):
                 continue
             score = 30.0 if fuzzy else 50.0
-            if _fold(a.name).startswith(q) or _fold(a.municipality).startswith(q):
+            if fold(a.name).startswith(q) or fold(a.municipality).startswith(q):
                 score += 20
             score += 8 * TYPE_RANK.get(a.type, 0) + (5 if a.scheduled_service else 0)
             scored.append((score, a))
