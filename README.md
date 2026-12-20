@@ -3,9 +3,10 @@
 > A Model Context Protocol (MCP) toolkit for building flight dispatch AI copilots.
 > Aggregates aviation weather (METAR/TAF), NOTAMs, ADS-B traffic, and airport data into a unified agent interface.
 
+[![CI](https://github.com/louisangl/metar-mcp-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/louisangl/metar-mcp-copilot/actions/workflows/ci.yml)
 ![status](https://img.shields.io/badge/status-WIP-orange)
 ![python](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
-![mcp](https://img.shields.io/badge/MCP-1.0+-FF6B35)
+![mcp](https://img.shields.io/badge/MCP_SDK-2.x-FF6B35)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 ---
@@ -25,8 +26,8 @@ Example queries the finished copilot will handle:
 
 ```
 +-------------------------+     +-------------------+
-|  Claude / Ollama agent  |<--->|  LangGraph        |
-|  (orchestrator)         |     |  ReAct loop       |
+|  LLM agent (Groq,       |<--->|  ReAct loop       |
+|  OpenAI-compatible API) |     |  (orchestrator)   |
 +-------------------------+     +-------------------+
             |
             | MCP (JSON-RPC)
@@ -54,11 +55,13 @@ cp .env.example .env
 # Edit .env with your API keys
 
 # 3. Run a single MCP server (stdio mode) — for use with Claude Desktop, Cowork, etc.
-python -m metar_copilot.mcp_servers.metar_taf.server
+mcp-metar-taf        # or: python -m metar_copilot.mcp_servers.metar_taf.server
 
-# 4. Run the orchestrator agent (interactive REPL)
+# 4. Run the orchestrator agent (interactive REPL) — still a stub, see status below
 python -m metar_copilot.agent.orchestrator
 ```
+
+Each server also has its own entry point: `mcp-notam`, `mcp-airport-data`, `mcp-flight-tracking`, `mcp-fuel-altn`.
 
 ## Using with Claude Desktop / Cowork
 
@@ -68,9 +71,7 @@ Add to your MCP client config:
 {
   "mcpServers": {
     "metar-taf": {
-      "command": "python",
-      "args": ["-m", "metar_copilot.mcp_servers.metar_taf.server"],
-      "cwd": "/absolute/path/to/metar-mcp-copilot"
+      "command": "/absolute/path/to/metar-mcp-copilot/.venv/bin/mcp-metar-taf"
     }
   }
 }
@@ -87,7 +88,18 @@ Restart Claude Desktop, then ask: *"Get me the latest METAR for LFBO."*
 | `airport-data` | 🚧 skeleton | OurAirports.com |
 | `flight-tracking` | 🚧 skeleton | OpenSky Network |
 | `fuel-altn` | 🚧 skeleton | custom logic |
-| Orchestrator agent | 🚧 skeleton | LangGraph + Claude |
+| Orchestrator agent | 🚧 skeleton | Groq tool calling (OpenAI-compatible) |
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+ruff check src tests   # lint
+mypy src               # strict type check
+pytest                 # offline tests (HTTP mocked with pytest-httpx)
+```
+
+CI runs the same three steps on Python 3.11 and 3.12 for every push and pull request.
 
 ## Roadmap
 
@@ -103,4 +115,4 @@ MIT — see [LICENSE](LICENSE).
 
 ## Author
 
-Built by [Louis Angleys](https://www.linkedin.com/in/louis-angleys-10110422a/) — ENAC 2025, IA & Agents Génératifs.
+Built by [Louis Angleys](https://www.linkedin.com/in/louis-angleys-10110422a/) — ENAC engineer (data & AI), AI Solutions Engineer working on LLM agents and MCP connectors.

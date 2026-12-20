@@ -1,22 +1,23 @@
 # Roadmap
 
-## v0.1 — MVP (target: end of June 2026)
+## v0.1 — MVP
 
 - [x] Project scaffolding
 - [x] `metar-taf` MCP server (functional)
 - [x] Test suite for `metar-taf` (with `pytest-httpx` mocks)
+- [x] Migrate to MCP Python SDK 2.x (`MCPServer`)
 - [ ] `notam` MCP server (FAA backend, then EUROCONTROL adapter)
 - [ ] `airport-data` MCP server (OurAirports CSV ingestion)
 - [ ] `flight-tracking` MCP server (OpenSky Network)
 - [ ] `fuel-altn` MCP server (great-circle + aircraft cruise table)
-- [ ] `orchestrator.py` ReAct loop with Anthropic + LangGraph
+- [ ] `orchestrator.py` ReAct loop with Groq tool calling (LangGraph once the tool catalog is stable)
 - [ ] Run the 10 scenarios in `examples/scenarios.json` and publish results
 - [ ] `docker-compose.yml` for local end-to-end
 - [ ] README polish + 30-second demo GIF
 
 ## v0.2 — Production touches
 
-- [ ] CI: GitHub Actions running tests on push
+- [x] CI: GitHub Actions running lint, strict types and tests on push
 - [ ] Pre-commit hooks (ruff + mypy)
 - [ ] Structured logging with JSON output option
 - [ ] Caching layer for static data (airports CSV, ICAO tables)
