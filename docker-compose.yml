@@ -1,65 +1,47 @@
-# docker-compose.yml — local end-to-end runner (v0.1 minimal)
+# docker-compose.yml — local runner.
 #
-# For now, MCP servers communicate over stdio so they don't need to be
-# long-running services. This compose file is a placeholder for when we
-# move to HTTP/SSE transports in v0.2.
+# The MCP servers talk over stdio, so they are not long-running services:
+# each one is started on demand, either by an MCP client or by the agent.
 #
 # Run a single MCP server interactively:
 #   docker compose run --rm metar-taf
 #
-# Run the orchestrator agent:
+# Run the orchestrator agent (it spawns the servers itself):
 #   docker compose run --rm agent
 
-version: "3.9"
+x-base: &base
+  build: .
+  image: metar-mcp-copilot:dev
+  working_dir: /app
+  volumes:
+    - .:/app
+  env_file:
+    - path: .env
+      required: false
+  stdin_open: true
+  tty: true
 
 services:
-  base: &base
-    build: .
-    image: metar-mcp-copilot:dev
-    working_dir: /app
-    volumes:
-      - .:/app
-    env_file:
-      - .env
-
   metar-taf:
     <<: *base
     command: python -m metar_copilot.mcp_servers.metar_taf.server
-    stdin_open: true
-    tty: true
 
   notam:
     <<: *base
     command: python -m metar_copilot.mcp_servers.notam.server
-    stdin_open: true
-    tty: true
 
   airport-data:
     <<: *base
     command: python -m metar_copilot.mcp_servers.airport_data.server
-    stdin_open: true
-    tty: true
 
   flight-tracking:
     <<: *base
     command: python -m metar_copilot.mcp_servers.flight_tracking.server
-    stdin_open: true
-    tty: true
 
   fuel-altn:
     <<: *base
     command: python -m metar_copilot.mcp_servers.fuel_altn.server
-    stdin_open: true
-    tty: true
 
   agent:
     <<: *base
     command: python -m metar_copilot.agent.orchestrator
-    stdin_open: true
-    tty: true
-    depends_on:
-      - metar-taf
-      - notam
-      - airport-data
-      - flight-tracking
-      - fuel-altn

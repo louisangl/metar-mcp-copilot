@@ -4,8 +4,12 @@ Real-time ADS-B / Mode-S aircraft tracking using the OpenSky Network REST API.
 
 OpenSky Network: https://opensky-network.org/
 - Free tier: anonymous access (rate-limited, lower coverage)
-- Authenticated: register a free account, then set OPENSKY_USERNAME +
-  OPENSKY_PASSWORD in your .env
+- Authenticated: OAuth2 client credentials only (username/password basic auth
+  was retired in March 2026). Create an API client on your OpenSky account
+  page, then set OPENSKY_CLIENT_ID + OPENSKY_CLIENT_SECRET in your .env.
+  Exchange them for a bearer token at
+  https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token
+  (grant_type=client_credentials); tokens expire after ~30 minutes.
 
 Endpoints we will use:
 - GET /api/states/all              : all current state vectors
