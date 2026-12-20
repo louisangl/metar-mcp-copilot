@@ -11,8 +11,8 @@ from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
 from pytest_httpx import HTTPXMock
 
+from metar_copilot.common.icao import normalize_icao
 from metar_copilot.mcp_servers.metar_taf.server import (
-    _normalize_icao,
     get_metar,
     get_metar_decoded,
     get_taf,
@@ -24,18 +24,18 @@ BASE = "https://aviationweather.gov/api/data"
 
 
 # ---------------------------------------------------------------------------
-# _normalize_icao
+# normalize_icao
 # ---------------------------------------------------------------------------
 
 
 def test_normalize_icao_uppercases_and_strips():
-    assert _normalize_icao(" lfbo ") == "LFBO"
+    assert normalize_icao(" lfbo ") == "LFBO"
 
 
 @pytest.mark.parametrize("bad", ["abc", "TOOLONG", "12!4", ""])
 def test_normalize_icao_rejects_malformed(bad: str):
     with pytest.raises(ToolError, match="Invalid ICAO code"):
-        _normalize_icao(bad)
+        normalize_icao(bad)
 
 
 # ---------------------------------------------------------------------------
@@ -100,6 +100,8 @@ async def test_get_metar_decoded_returns_dict(httpx_mock: HTTPXMock):
                 "wdir": 320,
                 "wspd": 8,
                 "altim": 1023,
+                "visib": "6+",
+                "clouds": [{"cover": "FEW", "base": 4600}, {"cover": "BKN", "base": 20000}],
                 "rawOb": "LFBO 221200Z 32008KT 9999 FEW046 BKN200 18/06 Q1023",
             }
         ],
@@ -107,6 +109,9 @@ async def test_get_metar_decoded_returns_dict(httpx_mock: HTTPXMock):
     result = await get_metar_decoded("LFBO")
     assert result["icaoId"] == "LFBO"
     assert result["temp"] == 18.0
+    # Derived fields in the units dispatchers use.
+    assert result["visibility_m"] == 9999
+    assert result["ceiling_ft"] == 20000
 
 
 async def test_get_metar_decoded_empty_returns_error(httpx_mock: HTTPXMock):

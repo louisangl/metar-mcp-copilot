@@ -25,9 +25,10 @@ import logging
 import os
 from typing import Any
 
-import httpx
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
+
+from metar_copilot.common import http, wx
+from metar_copilot.common.icao import normalize_icao
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -40,7 +41,7 @@ logging.basicConfig(
 logger = logging.getLogger("mcp.metar-taf")
 
 BASE_URL = "https://aviationweather.gov/api/data"
-DEFAULT_TIMEOUT = 10.0  # seconds
+SOURCE = "aviationweather.gov"
 
 
 # ---------------------------------------------------------------------------
@@ -54,39 +55,6 @@ mcp = MCPServer(
         "Toulouse-Blagnac, 'LEMD' for Madrid-Barajas, 'KJFK' for New York JFK)."
     ),
 )
-
-
-def _normalize_icao(icao: str) -> str:
-    """Uppercase + strip; raise ToolError if not 4 alphanumeric chars."""
-    code = icao.strip().upper()
-    if len(code) != 4 or not code.isalnum():
-        raise ToolError(
-            f"Invalid ICAO code: '{icao}'. Expected 4 alphanumeric characters."
-        )
-    return code
-
-
-async def _fetch(endpoint: str, params: dict[str, str | int]) -> httpx.Response:
-    """GET an aviationweather.gov endpoint, turning upstream failures into ToolError.
-
-    MCP SDK 2.x only forwards the message of a ToolError to the client: any other
-    exception reaches the model as a bare "Error executing tool <name>".
-    """
-    try:
-        async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as client:
-            r = await client.get(f"{BASE_URL}/{endpoint}", params=params)
-            r.raise_for_status()
-    except httpx.HTTPError as exc:
-        raise ToolError(f"aviationweather.gov request failed: {exc}") from exc
-    return r
-
-
-def _json_list(r: httpx.Response) -> list[dict[str, Any]]:
-    """Decode a JSON list; unknown stations come back as 204 with an empty body."""
-    if not r.content:
-        return []
-    data: list[dict[str, Any]] = r.json()
-    return data
 
 
 # ---------------------------------------------------------------------------
@@ -114,10 +82,12 @@ async def get_metar(icao: str, hours: int = 2) -> str:
     Raises:
         ToolError: if the ICAO code is malformed or the upstream API call fails.
     """
-    code = _normalize_icao(icao)
+    code = normalize_icao(icao)
     logger.info("get_metar icao=%s hours=%s", code, hours)
 
-    r = await _fetch("metar", {"ids": code, "format": "raw", "hours": hours})
+    r = await http.get(
+        f"{BASE_URL}/metar", source=SOURCE, params={"ids": code, "format": "raw", "hours": hours}
+    )
     text = r.text.strip()
 
     if not text:
@@ -143,10 +113,10 @@ async def get_taf(icao: str) -> str:
     Raises:
         ToolError: if the ICAO code is malformed or the upstream API call fails.
     """
-    code = _normalize_icao(icao)
+    code = normalize_icao(icao)
     logger.info("get_taf icao=%s", code)
 
-    r = await _fetch("taf", {"ids": code, "format": "raw"})
+    r = await http.get(f"{BASE_URL}/taf", source=SOURCE, params={"ids": code, "format": "raw"})
     text = r.text.strip()
 
     if not text:
@@ -165,7 +135,8 @@ async def get_metar_decoded(icao: str) -> dict[str, Any]:
 
     Returns the JSON object as decoded by aviationweather.gov, including:
     icaoId, obsTime, temp (C), dewp (C), wdir (deg true), wspd (kt), wgst (kt),
-    visib (sm or 'P6SM'), altim (mb), wxString, clouds[], rawOb, etc.
+    visib (statute miles, '6+' = 10 km or more), visibility_m (metres, 9999 = 10 km
+    or more), ceiling_ft (lowest BKN/OVC/VV layer, null if none), altim (hPa), wxString, clouds[], rawOb, etc.
 
     Args:
         icao: 4-letter ICAO airport code (e.g., 'LFBO').
@@ -173,15 +144,17 @@ async def get_metar_decoded(icao: str) -> dict[str, Any]:
     Returns:
         Dict with parsed METAR fields, or {'error': '...'} if no data.
     """
-    code = _normalize_icao(icao)
+    code = normalize_icao(icao)
     logger.info("get_metar_decoded icao=%s", code)
 
-    data = _json_list(await _fetch("metar", {"ids": code, "format": "json"}))
+    data = http.json_list(
+        await http.get(f"{BASE_URL}/metar", source=SOURCE, params={"ids": code, "format": "json"})
+    )
 
     if not data:
         return {"error": f"No METAR available for {code}."}
     # API returns a list — take the most recent (first).
-    return data[0]
+    return {**data[0], **wx.derived(data[0])}
 
 
 @mcp.tool()
@@ -198,10 +171,12 @@ async def get_taf_decoded(icao: str) -> dict[str, Any]:
     Returns:
         Dict with parsed TAF fields, or {'error': '...'} if no data.
     """
-    code = _normalize_icao(icao)
+    code = normalize_icao(icao)
     logger.info("get_taf_decoded icao=%s", code)
 
-    data = _json_list(await _fetch("taf", {"ids": code, "format": "json"}))
+    data = http.json_list(
+        await http.get(f"{BASE_URL}/taf", source=SOURCE, params={"ids": code, "format": "json"})
+    )
 
     if not data:
         return {"error": f"No TAF available for {code}."}
