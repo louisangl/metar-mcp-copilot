@@ -26,12 +26,12 @@ from __future__ import annotations
 import logging
 import os
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("mcp.notam")
 
-mcp = FastMCP(
+mcp = MCPServer(
     "notam",
     instructions=(
         "NOTAM (Notice to Airmen) server. Provides operational notices for "

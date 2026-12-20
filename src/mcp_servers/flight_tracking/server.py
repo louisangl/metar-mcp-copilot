@@ -26,12 +26,12 @@ import logging
 import os
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("mcp.flight-tracking")
 
-mcp = FastMCP(
+mcp = MCPServer(
     "flight-tracking",
     instructions=(
         "Real-time aircraft tracking via OpenSky Network (ADS-B)."

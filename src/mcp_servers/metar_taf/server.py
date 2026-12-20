@@ -26,7 +26,7 @@ import os
 from typing import Any
 
 import httpx
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -46,7 +46,7 @@ DEFAULT_TIMEOUT = 10.0  # seconds
 # MCP server
 # ---------------------------------------------------------------------------
 
-mcp = FastMCP(
+mcp = MCPServer(
     "metar-taf",
     instructions=(
         "Aviation weather server. Use ICAO codes (4 letters, e.g., 'LFBO' for "

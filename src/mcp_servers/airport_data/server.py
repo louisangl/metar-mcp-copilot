@@ -28,12 +28,12 @@ import logging
 import os
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("mcp.airport-data")
 
-mcp = FastMCP(
+mcp = MCPServer(
     "airport-data",
     instructions=(
         "Airport reference data server (OurAirports.com)."

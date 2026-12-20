@@ -24,12 +24,12 @@ import math
 import os
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("mcp.fuel-altn")
 
-mcp = FastMCP(
+mcp = MCPServer(
     "fuel-altn",
     instructions=(
         "Flight planning helpers: fuel estimation and alternate selection. "
