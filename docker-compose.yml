@@ -15,6 +15,7 @@ x-base: &base
   working_dir: /app
   volumes:
     - .:/app
+    - airport-cache:/root/.cache/metar-mcp-copilot
   env_file:
     - path: .env
       required: false
@@ -45,3 +46,11 @@ services:
   agent:
     <<: *base
     command: python -m metar_copilot.agent.orchestrator
+    environment:
+      # Ollama running on the host machine.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434/v1
+    extra_hosts:
+      - host.docker.internal:host-gateway
+
+volumes:
+  airport-cache:

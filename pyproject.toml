@@ -1,7 +1,7 @@
 [project]
 name = "metar-mcp-copilot"
 version = "0.1.0"
-description = "A Model Context Protocol toolkit for building flight dispatch AI copilots — weather, NOTAMs, ADS-B, airport data."
+description = "MCP servers for flight dispatch (METAR/TAF, NOTAMs, airports, ADS-B traffic, fuel and alternates) and an agent that uses them."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -27,9 +27,8 @@ dependencies = [
 
 [project.optional-dependencies]
 agent = [
-    "groq>=0.11.0",
-    "langgraph>=0.2.0",
-    "langchain-core>=0.3.0",
+    # Any OpenAI-compatible chat API: Ollama (local), Groq, OpenAI, vLLM...
+    "openai>=1.60",
 ]
 dev = [
     "pytest>=8.0.0",
@@ -45,6 +44,8 @@ mcp-notam = "metar_copilot.mcp_servers.notam.server:main"
 mcp-airport-data = "metar_copilot.mcp_servers.airport_data.server:main"
 mcp-flight-tracking = "metar_copilot.mcp_servers.flight_tracking.server:main"
 mcp-fuel-altn = "metar_copilot.mcp_servers.fuel_altn.server:main"
+metar-copilot = "metar_copilot.agent.orchestrator:main"
+metar-copilot-eval = "metar_copilot.eval:main"
 
 [project.urls]
 Homepage = "https://github.com/louisangl/metar-mcp-copilot"
