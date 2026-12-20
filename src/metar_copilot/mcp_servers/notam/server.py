@@ -383,7 +383,8 @@ def parse_notam(
 
 def _no_backend_error(code: str) -> ToolError:
     return ToolError(
-        f"No NOTAM source available for {code}. The keyless backend (NAV CANADA) only "
+        f"NOTAMs for {code} could not be checked: their status is UNKNOWN, which is not "
+        f"the same as no NOTAMs. The keyless backend (NAV CANADA) only "
         f"covers Canadian airports (CY*/CZ*). For other airports the server needs free "
         f"FAA NOTAM API credentials in the environment variables {ENV_FAA_ID} and "
         f"{ENV_FAA_SECRET} (register on https://api.faa.gov)."

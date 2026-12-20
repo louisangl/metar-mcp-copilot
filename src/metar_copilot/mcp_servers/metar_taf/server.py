@@ -3,12 +3,13 @@
 Provides aviation weather data (METAR observations and TAF forecasts) for any
 ICAO airport, sourced from aviationweather.gov (NOAA's Aviation Weather Center).
 
-This server exposes 4 tools via the Model Context Protocol:
+This server exposes 5 tools via the Model Context Protocol:
 
-- get_metar(icao, hours)      : raw latest METAR for an airport
-- get_taf(icao)               : raw latest TAF for an airport
-- get_metar_decoded(icao)     : parsed METAR as a structured dict
-- get_taf_decoded(icao)       : parsed TAF as a structured dict
+- get_metar(icao, hours)        : raw latest METAR for an airport
+- get_taf(icao)                 : raw latest TAF for an airport
+- get_metar_decoded(icao)       : parsed METAR as a structured dict
+- get_taf_decoded(icao)         : parsed TAF as a structured dict
+- get_weather_brief(icao_codes) : METAR + TAF for several airports, two requests
 
 No API key is required — aviationweather.gov is fully open.
 
@@ -16,16 +17,18 @@ Usage (stdio mode, for Claude Desktop / Cowork / Inspector):
     python -m metar_copilot.mcp_servers.metar_taf.server
 
 Usage (programmatic, from an agent):
-    See src/agent/orchestrator.py
+    See metar_copilot/agent/orchestrator.py
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from metar_copilot.common import http, wx
 from metar_copilot.common.icao import normalize_icao
@@ -188,35 +191,61 @@ async def get_taf_decoded(icao: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool()
-async def get_weather_brief(icao_codes: list[str]) -> dict[str, dict[str, str]]:
-    """Fetch raw METAR + TAF for multiple airports in a single call.
+async def _latest_by_station(endpoint: str, ids: str) -> dict[str, dict[str, Any]]:
+    """One JSON request for several stations; most recent report per station."""
+    r = await http.get(
+        f"{BASE_URL}/{endpoint}", source=SOURCE, params={"ids": ids, "format": "json"}
+    )
+    latest: dict[str, dict[str, Any]] = {}
+    for report in http.json_list(r):
+        latest.setdefault(str(report.get("icaoId")), report)
+    return latest
 
-    Useful for preparing flight briefs covering departure, destination, and
-    alternates in one shot.
+
+@mcp.tool()
+async def get_weather_brief(icao_codes: list[str]) -> dict[str, dict[str, Any]]:
+    """Latest METAR and TAF for several airports at once (departure, destination, alternates).
 
     Args:
-        icao_codes: List of ICAO codes, e.g., ['LFBO', 'LEMD', 'LEBL'].
+        icao_codes: List of ICAO codes, e.g. ['LFBO', 'LEMD', 'LEBL'].
 
     Returns:
-        Dict mapping each ICAO to its {metar, taf} pair.
-        Failed lookups produce {'metar': 'error: ...', 'taf': 'error: ...'}.
+        Dict keyed by ICAO code. Each entry: name (station name from the weather
+        service), metar (raw text), taf (raw text), flight_category (VFR, MVFR, IFR,
+        LIFR), visibility_m (9999 = 10 km or more), ceiling_ft (null if no ceiling).
+        A missing report reads "not available"; an invalid code gets {"error": ...}.
     """
-    brief: dict[str, dict[str, str]] = {}
+    brief: dict[str, dict[str, Any]] = {}
+    codes: list[str] = []
     for icao in icao_codes:
         try:
-            metar = await get_metar(icao)
-        except Exception as exc:  # noqa: BLE001
-            metar = f"error: {exc}"
-        try:
-            taf = await get_taf(icao)
-        except Exception as exc:  # noqa: BLE001
-            taf = f"error: {exc}"
-        # Key by the cleaned-up code so " lfbo " and "LFBO" land on the same entry.
-        brief[icao.strip().upper()] = {
-            "metar": metar,
-            "taf": taf,
-        }
+            codes.append(normalize_icao(icao))
+        except ToolError as exc:
+            brief[icao.strip().upper()] = {"error": str(exc)}
+    if not codes:
+        return brief
+
+    ids = ",".join(dict.fromkeys(codes))
+    logger.info("get_weather_brief ids=%s", ids)
+    metars, tafs = await asyncio.gather(
+        _latest_by_station("metar", ids), _latest_by_station("taf", ids), return_exceptions=True
+    )
+    for code in codes:
+        entry: dict[str, Any] = {"name": None}
+        for kind, reports, raw_key in (("metar", metars, "rawOb"), ("taf", tafs, "rawTAF")):
+            if isinstance(reports, ToolError):
+                entry[kind] = f"error: {reports}"
+            elif isinstance(reports, BaseException):
+                raise reports
+            elif code in reports:
+                entry[kind] = reports[code].get(raw_key)
+                entry["name"] = entry["name"] or reports[code].get("name")
+            else:
+                entry[kind] = "not available"
+        if isinstance(metars, dict) and code in metars:
+            entry["flight_category"] = metars[code].get("fltCat")
+            entry.update(wx.derived(metars[code]))
+        brief[code] = entry
     return brief
 
 

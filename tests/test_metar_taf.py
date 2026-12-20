@@ -6,6 +6,8 @@ so they run offline and deterministically.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
@@ -63,7 +65,9 @@ async def test_get_metar_empty_response_returns_explanation(httpx_mock: HTTPXMoc
 
 
 async def test_get_metar_upstream_failure_raises_tool_error(httpx_mock: HTTPXMock):
-    httpx_mock.add_response(url=f"{BASE}/metar?ids=LFBO&format=raw&hours=2", status_code=502)
+    httpx_mock.add_response(
+        url=f"{BASE}/metar?ids=LFBO&format=raw&hours=2", status_code=502, is_reusable=True
+    )
     with pytest.raises(ToolError, match=r"aviationweather\.gov request failed"):
         await get_metar("LFBO")
 
@@ -135,47 +139,58 @@ async def test_get_metar_decoded_unknown_station_204_returns_error(httpx_mock: H
 # ---------------------------------------------------------------------------
 
 
-async def test_get_weather_brief_aggregates_multiple(httpx_mock: HTTPXMock):
-    # 2 airports x 2 calls (METAR + TAF) = 4 mocks
-    httpx_mock.add_response(
-        url=f"{BASE}/metar?ids=LFBO&format=raw&hours=2",
-        text="LFBO 221200Z 32008KT 9999 18/06 Q1023",
-    )
-    httpx_mock.add_response(
-        url=f"{BASE}/taf?ids=LFBO&format=raw",
-        text="TAF LFBO ...",
-    )
-    httpx_mock.add_response(
-        url=f"{BASE}/metar?ids=LEMD&format=raw&hours=2",
-        text="LEMD 221230Z 22010KT CAVOK 22/05 Q1018",
-    )
-    httpx_mock.add_response(
-        url=f"{BASE}/taf?ids=LEMD&format=raw",
-        text="TAF LEMD ...",
-    )
-
-    brief = await get_weather_brief(["LFBO", "LEMD"])
-    assert set(brief.keys()) == {"LFBO", "LEMD"}
-    assert "Q1023" in brief["LFBO"]["metar"]
-    assert "CAVOK" in brief["LEMD"]["metar"]
+METAR_JSON = re.compile(r"https://aviationweather\.gov/api/data/metar\?.*format=json.*")
+TAF_JSON = re.compile(r"https://aviationweather\.gov/api/data/taf\?.*format=json.*")
 
 
-async def test_get_weather_brief_keys_by_normalized_icao(httpx_mock: HTTPXMock):
+async def test_get_weather_brief_two_requests_for_all_stations(httpx_mock: HTTPXMock):
     httpx_mock.add_response(
-        url=f"{BASE}/metar?ids=LFBO&format=raw&hours=2",
-        text="LFBO 221200Z 32008KT 9999 18/06 Q1023",
+        url=METAR_JSON,
+        json=[
+            {
+                "icaoId": "LFBO",
+                "name": "Toulouse/Blagnac Arpt, OC, FR",
+                "rawOb": "LFBO 221200Z 32008KT 9999 BKN016 18/06 Q1023",
+                "fltCat": "MVFR",
+                "visib": "6+",
+                "clouds": [{"cover": "BKN", "base": 1600}],
+            },
+            {"icaoId": "LEMD", "rawOb": "LEMD 221230Z 22010KT CAVOK 22/05 Q1018", "visib": "6+"},
+        ],
     )
-    httpx_mock.add_response(url=f"{BASE}/taf?ids=LFBO&format=raw", text="TAF LFBO ...")
+    httpx_mock.add_response(
+        url=TAF_JSON,
+        json=[{"icaoId": "LFBO", "name": "Toulouse/Blagnac Arpt", "rawTAF": "TAF LFBO ..."}],
+    )
 
-    brief = await get_weather_brief([" lfbo "])
-    assert list(brief.keys()) == ["LFBO"]
-    assert "Q1023" in brief["LFBO"]["metar"]
+    brief = await get_weather_brief(["LFBO", " lemd "])
+    assert list(brief) == ["LFBO", "LEMD"]
+    assert brief["LFBO"] == {
+        "name": "Toulouse/Blagnac Arpt, OC, FR",
+        "metar": "LFBO 221200Z 32008KT 9999 BKN016 18/06 Q1023",
+        "taf": "TAF LFBO ...",
+        "flight_category": "MVFR",
+        "visibility_m": 9999,
+        "ceiling_ft": 1600,
+    }
+    assert brief["LEMD"]["taf"] == "not available"
+    assert brief["LEMD"]["ceiling_ft"] is None
+    ids = {r.url.params["ids"] for r in httpx_mock.get_requests()}
+    assert ids == {"LFBO,LEMD"}
+
+
+async def test_get_weather_brief_one_failing_source_keeps_the_other(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(url=METAR_JSON, status_code=503, is_reusable=True)
+    httpx_mock.add_response(url=TAF_JSON, json=[{"icaoId": "LFBO", "rawTAF": "TAF LFBO ..."}])
+    brief = await get_weather_brief(["LFBO"])
+    assert brief["LFBO"]["metar"] == "error: aviationweather.gov request failed: HTTP 503"
+    assert brief["LFBO"]["taf"] == "TAF LFBO ..."
 
 
 async def test_get_weather_brief_reports_invalid_code_inline():
     brief = await get_weather_brief(["XX"])
-    assert brief["XX"]["metar"].startswith("error: Invalid ICAO code")
-    assert brief["XX"]["taf"].startswith("error: Invalid ICAO code")
+    assert brief == {"XX": {"error": brief["XX"]["error"]}}
+    assert brief["XX"]["error"].startswith("Invalid ICAO code")
 
 
 # ---------------------------------------------------------------------------
