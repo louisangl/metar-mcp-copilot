@@ -1,0 +1,245 @@
+{
+ "meta": {
+  "now": "2026-12-20T11:48:12.293",
+  "count": {
+   "notam": 18
+  },
+  "messages": []
+ },
+ "data": [
+  {
+   "type": "notam",
+   "pk": "1802283",
+   "location": "CYUL",
+   "startValidity": "2026-10-29T14:25:00",
+   "endValidity": null,
+   "text": "{\"raw\": \"(E6878/26 NOTAMN\\nQ) CZUL/QMXXX/IV/M/A/000/999/4528N07344W005\\nA) CYUL B) 2610291425 C) PERM\\nE) AMEND PUBLICATIONS: \\nALL REFERENCES TO TWY U TO READ TWY D\\n\\nFR:\\nMODIFIEZ PUBLICATIONS: \\nTOUTES REFERENCES AU TWY U DEVRAIENT LIRE TWY D)\", \"english\": \"(E6878/26 NOTAMN\\nQ) CZUL/QMXXX/IV/M/A/000/999/4528N07344W005\\nA) CYUL B) 2610291425 C) PERM\\nE) AMEND PUBLICATIONS: \\nALL REFERENCES TO TWY U TO READ TWY D)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1819802",
+   "location": "CYUL",
+   "startValidity": "2026-11-17T21:11:00",
+   "endValidity": null,
+   "text": "{\"raw\": \"(E7273/26 NOTAMR E7199/26\\nQ) CZUL/QFAXX/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2611172111 C) PERM\\nE) AMEND PUBLICATIONS: RWY DATA: TWY: \\nDELETE: TWY D (NORTHBOUND): RIGHT TURN PROHIBITED ONTO J.\\nDELETE: TWY D (SOUTHBOUND): LEFT TURN PROHIBITED ONTO C OR J.\\nADD: A340-600 AND B747: TURNS PROHIBITED FROM D ONTO J TOWARDS\\nA.\\n\\nFR:\\nMODIFIEZ PUBLICATIONS: PISTE: TWY: \\nRETIRER: TWY D (DIRECTION NORD): VIRAGE A DROITE INTERDIT VERS\\nJ.\\nRETIRER: TWY D (DIRECTION SUD): VIRAGE A GAUCHE INTERDIT VERS C\\nOU J.\\nAJOUTER: A340-600 ET B747: VIRAGES INTERDITS D VERS J EN\\nDIRECTION DE A.)\", \"english\": \"(E7273/26 NOTAMR E7199/26\\nQ) CZUL/QFAXX/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2611172111 C) PERM\\nE) AMEND PUBLICATIONS: RWY DATA: TWY: \\nDELETE: TWY D (NORTHBOUND): RIGHT TURN PROHIBITED ONTO J.\\nDELETE: TWY D (SOUTHBOUND): LEFT TURN PROHIBITED ONTO C OR J.\\nADD: A340-600 AND B747: TURNS PROHIBITED FROM D ONTO J TOWARDS\\nA.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1803157",
+   "location": "CYUL",
+   "startValidity": "2026-10-30T13:08:00",
+   "endValidity": "2027-01-28T18:00:00",
+   "text": "{\"raw\": \"(E6889/26 NOTAMR E6888/26\\nQ) CZUL/QMXLC/IV/BO/A/000/999/4528N07344W005\\nA) CYUL B) 2610301308 C) 2701281800\\nE) TWY C1 CLSD.\\n\\nFR:\\nTWY C1 CLSD.)\", \"english\": \"(E6889/26 NOTAMR E6888/26\\nQ) CZUL/QMXLC/IV/BO/A/000/999/4528N07344W005\\nA) CYUL B) 2610301308 C) 2701281800\\nE) TWY C1 CLSD.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1790225",
+   "location": "CYUL",
+   "startValidity": "2026-10-14T12:49:00.902",
+   "endValidity": "2026-12-31T22:00:00",
+   "text": "{\"raw\": \"(E6516/26 NOTAMN\\nQ) CZUL/QOBCE/IV/M/AE/000/002/4527N07346W005\\nA) CYUL B) 2610161000 C) 2612312200\\nD) OCT 16-31 1000-2100, NOV 01-DEC 31 1100-2200\\nE) MAINT CREW AND EQPT WITHIN 551FT RADIUS CENTRED ON 452708N \\n0734533W APRX 1370FT BFR THR 06L AND 3280FT SE EXTENDED RCL. 98FT \\nAGL 193FT AMSL. NOT LGTD, NOT PAINTED.\\n\\nFR:\\nEQUIPE DE MAINT ET EQPT DANS UN RAYON DE 551FT CENTRE 452708N \\n0734533W APRX 1370FT BFR THR 06L ET 3280FT AU SE DU PROLONGEMENT \\nDE RCL. 98FT AGL 193FT AMSL. NON LGTD, SANS PEINTURE.)\", \"english\": \"(E6516/26 NOTAMN\\nQ) CZUL/QOBCE/IV/M/AE/000/002/4527N07346W005\\nA) CYUL B) 2610161000 C) 2612312200\\nD) OCT 16-31 1000-2100, NOV 01-DEC 31 1100-2200\\nE) MAINT CREW AND EQPT WITHIN 551FT RADIUS CENTRED ON 452708N \\n0734533W APRX 1370FT BFR THR 06L AND 3280FT SE EXTENDED RCL. 98FT \\nAGL 193FT AMSL. NOT LGTD, NOT PAINTED.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1777019",
+   "location": "CYUL",
+   "startValidity": "2026-09-21T15:20:00",
+   "endValidity": "2026-12-20T23:59:00",
+   "text": "{\"raw\": \"(V1215/26 NOTAMN\\nQ) CZUL/QOLAS/IV/M/AE/000/003/4524N07345W005\\nA) CYUL B) 2609211520 C) 2612202359\\nE) OBST LGT U/S TOWER 452344N 0734453W (APRX 4.5NM SSW AD) 131FT \\nAGL, 208FT AMSL.\\n\\nFR:\\nOBST LGT U/S TOUR 452344N 0734453W (APRX 4.5NM SSW AD) 131FT AGL, \\n208FT AMSL.)\", \"english\": \"(V1215/26 NOTAMN\\nQ) CZUL/QOLAS/IV/M/AE/000/003/4524N07345W005\\nA) CYUL B) 2609211520 C) 2612202359\\nE) OBST LGT U/S TOWER 452344N 0734453W (APRX 4.5NM SSW AD) 131FT \\nAGL, 208FT AMSL.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1855764",
+   "location": "CYUL",
+   "startValidity": "2026-12-18T18:20:22.592",
+   "endValidity": "2026-12-20T17:00:00",
+   "text": "{\"raw\": \"(H8206/26 NOTAMN\\nQ) CZUL/QATCH/IV/NBO/AE/000/125/4528N07344W070\\nA) CYUL B) 2612200100 C) 2612201700\\nE) DUE TO REDUCED SYSTEM CAPACITY: \\nLIMITATIONS IN EFFECT WITHIN THE MONTREAL (CYUL) TERMINAL CTA\\nCLASS C AIRSPACE:\\nIFR TRAINING NOT AUTH.\\nVFR ACFT INCLUDING AERIAL SURVEY/PHOTOGRAPHY EXP ALTERNATE RTE\\nAND/OR ALT OR ENTRY DENIED. FOR INFO CTC 514-633-3365.\\n\\nFR:\\nEN RAISON DE LA CAPACITE REDUITE DU SYSTEME: \\nCONTRAINTES EN COURS A L'INTERIEUR DE LA CTA TERMINALE DE\\nMONTREAL (CYUL) ESPACE AERIEN DE CLASSE C:\\nENTRAINEMENT IFR NON AUTH. \\nACFT VFR INCLUANT RELEVE/PHOTOGRAPHIE AERIENNE EXP RTE ET/OU ALT\\nDIFFERENTE OU SE VOIR REFUSER L'ACCES. \\nPOUR INFO CTC 514-633-3365.)\", \"english\": \"(H8206/26 NOTAMN\\nQ) CZUL/QATCH/IV/NBO/AE/000/125/4528N07344W070\\nA) CYUL B) 2612200100 C) 2612201700\\nE) DUE TO REDUCED SYSTEM CAPACITY: \\nLIMITATIONS IN EFFECT WITHIN THE MONTREAL (CYUL) TERMINAL CTA\\nCLASS C AIRSPACE:\\nIFR TRAINING NOT AUTH.\\nVFR ACFT INCLUDING AERIAL SURVEY/PHOTOGRAPHY EXP ALTERNATE RTE\\nAND/OR ALT OR ENTRY DENIED. FOR INFO CTC 514-633-3365.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1814451",
+   "location": "CYUL",
+   "startValidity": "2026-11-12T11:53:00",
+   "endValidity": null,
+   "text": "{\"raw\": \"(E7135/26 NOTAMR E5265/26\\nQ) CZUL/QOBCE/IV/M/AE/000/004/4528N07350W005\\nA) CYUL B) 2611121153 C) 2701201800EST\\nE) TOWER CRANE WITHIN RADIUS 234FT CENTRE 452810N 0734937W (APRX \\n3.6NM WNW AD (CYUL)). 204FT AGL 345FT AMSL. NOT LGTD, NOT \\nPAINTED.\\n\\nFR:\\nGRUE A TOUR DANS UN RAYON DE 234FT CENTRE 452810N 0734937W (APRX \\n3.6NM WNW AD (CYUL)). 204FT AGL 345FT AMSL. NON LGTD, SANS \\nPEINTURE.)\", \"english\": \"(E7135/26 NOTAMR E5265/26\\nQ) CZUL/QOBCE/IV/M/AE/000/004/4528N07350W005\\nA) CYUL B) 2611121153 C) 2701201800EST\\nE) TOWER CRANE WITHIN RADIUS 234FT CENTRE 452810N 0734937W (APRX \\n3.6NM WNW AD (CYUL)). 204FT AGL 345FT AMSL. NOT LGTD, NOT \\nPAINTED.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1845477",
+   "location": null,
+   "startValidity": "2026-12-10T14:01:31.184",
+   "endValidity": "2027-01-07T09:01:00",
+   "text": "{\"raw\": \"(H8061/26 NOTAMN\\nQ) CZXX/QOATT/IV/BO/E/000/999/5243N05321W999\\nA) CZUL CZQM CZQX B) 2612240901 C) 2701070901\\nE) TRIGGER NOTAM - PERM AIRAC AIP AMDT (AIRAC CANADA) ISSUES\\n40/2026 TO 48.1/2026 WEF 24 DEC 2026. AIP CANADA, CANADA FLT\\nSUPPLEMENT (CFS), CANADA AIR PILOT (CAP), RESTRICTED CANADA AIR\\nPILOT (RCAP), DESIGNATED AIRSPACE HANDBOOK (DAH), TERMINAL, LOW\\nAND HIGH ENR CHARTS AMENDED.\\n\\nFR:\\nNOTAM DECLENCHEUR - PERM AMDT D'AIP AIRAC (AIRAC CANADA) NUMEROS\\n40/2026 A 48.1/2026 WEF 24 DEC 2026. AIP CANADA, SUPPLEMENT DE\\nVOL - CANADA (CFS), CANADA AIR PILOT (CAP), CANADA AIR PILOT\\nRESTREINT (RCAP), MANUEL DES ESPACES AERIENS DESIGNES (DAH),\\nCARTES DE REGION TERMINALE, ENR DE NIVEAU INFERIEUR ET SUPERIEUR\\nSONT MODIFIES.)\", \"english\": \"(H8061/26 NOTAMN\\nQ) CZXX/QOATT/IV/BO/E/000/999/5243N05321W999\\nA) CZUL CZQM CZQX B) 2612240901 C) 2701070901\\nE) TRIGGER NOTAM - PERM AIRAC AIP AMDT (AIRAC CANADA) ISSUES\\n40/2026 TO 48.1/2026 WEF 24 DEC 2026. AIP CANADA, CANADA FLT\\nSUPPLEMENT (CFS), CANADA AIR PILOT (CAP), RESTRICTED CANADA AIR\\nPILOT (RCAP), DESIGNATED AIRSPACE HANDBOOK (DAH), TERMINAL, LOW\\nAND HIGH ENR CHARTS AMENDED.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1787701",
+   "location": "CYUL",
+   "startValidity": "2026-10-09T19:02:00",
+   "endValidity": null,
+   "text": "{\"raw\": \"(E6454/26 NOTAMN\\nQ) CZUL/QPMCH/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2610091902 C) PERM\\nE) AMEND PUBLICATION: \\nILS CAT II RWY 06L APCH: \\nMINIMA TO READ: 200 (100) RVR 12\\n\\nFR:\\nMODIFIEZ PUBLICATIONS:\\nAPCH ILS CAT II PISTE 06L:\\nMINIMUM DEVRAIT LIRE: 200 (100) RVR 12)\", \"english\": \"(E6454/26 NOTAMN\\nQ) CZUL/QPMCH/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2610091902 C) PERM\\nE) AMEND PUBLICATION: \\nILS CAT II RWY 06L APCH: \\nMINIMA TO READ: 200 (100) RVR 12)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "1846736",
+   "location": "CYQB",
+   "startValidity": "2026-12-11T13:55:00",
+   "endValidity": "2027-01-12T23:59:00",
+   "text": "{\"raw\": \"(H8097/26 NOTAMR H7533/26\\nQ) CZUL/QCAAS/IV/BO/AE/000/290/4648N07124W200\\nA) CYQB B) 2612111355 C) 2701122359\\nE) MONTREAL CENTRE PERIPHERAL STATION (PAL) 270.9MHZ \\nAT QUEBEC U/S\\n\\nFR:\\nCENTRE DE MONTREAL STATION PERIPHERIQUE (PAL) 270.9MHZ \\nA QUEBEC U/S)\", \"english\": \"(H8097/26 NOTAMR H7533/26\\nQ) CZUL/QCAAS/IV/BO/AE/000/290/4648N07124W200\\nA) CYQB B) 2612111355 C) 2701122359\\nE) MONTREAL CENTRE PERIPHERAL STATION (PAL) 270.9MHZ \\nAT QUEBEC U/S)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9001",
+   "location": "CYUL",
+   "startValidity": "2026-12-20T14:00:00",
+   "endValidity": "2026-12-20T18:00:00",
+   "text": "{\"raw\": \"(Z0001/26 NOTAMN\\nQ) CZUL/QMRLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612201400 C) 2612201800\\nE) RWY 06L/24R CLSD DUE SNOW REMOVAL.)\", \"english\": \"(Z0001/26 NOTAMN\\nQ) CZUL/QMRLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612201400 C) 2612201800\\nE) RWY 06L/24R CLSD DUE SNOW REMOVAL.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9002",
+   "location": "CYUL",
+   "startValidity": "2026-12-20T06:00:00",
+   "endValidity": "2026-12-21T06:00:00",
+   "text": "{\"raw\": \"(Z0002/26 NOTAMN\\nQ) CZUL/QICAS/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612200600 C) 2612210600 EST\\nE) ILS RWY 24R U/S.)\", \"english\": \"(Z0002/26 NOTAMN\\nQ) CZUL/QICAS/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612200600 C) 2612210600 EST\\nE) ILS RWY 24R U/S.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9003",
+   "location": "CYUL",
+   "startValidity": "2026-12-19T00:00:00",
+   "endValidity": null,
+   "text": "{\"raw\": \"(Z0003/26 NOTAMN\\nQ) CZUL/QLRAS/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612190000 C) PERM\\nE) RWY 10/28 EDGE LGT U/S.)\", \"english\": \"(Z0003/26 NOTAMN\\nQ) CZUL/QLRAS/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612190000 C) PERM\\nE) RWY 10/28 EDGE LGT U/S.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9004",
+   "location": "CYUL",
+   "startValidity": "2026-12-20T10:00:00",
+   "endValidity": "2026-12-20T22:00:00",
+   "text": "{\"raw\": \"(Z0004/26 NOTAMN\\nQ) CZUL/QRTCA/IV/BO/W/000/030/4528N07344W003\\nA) CYUL B) 2612201000 C) 2612202200\\nE) TEMPORARY RESTRICTED AREA ACTIVE. CRANE ERECTED.)\", \"english\": \"(Z0004/26 NOTAMN\\nQ) CZUL/QRTCA/IV/BO/W/000/030/4528N07344W003\\nA) CYUL B) 2612201000 C) 2612202200\\nE) TEMPORARY RESTRICTED AREA ACTIVE. CRANE ERECTED.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9005",
+   "location": "CYUL",
+   "startValidity": "2026-12-20T12:00:00",
+   "endValidity": "2026-12-20T19:00:00",
+   "text": "{\"raw\": \"(Z0005/26 NOTAMN\\nQ) CZUL/QXXXX/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612201200 C) 2612201900\\nE) AD CLSD TO ALL TRAFFIC EXC EMERGENCY.)\", \"english\": \"(Z0005/26 NOTAMN\\nQ) CZUL/QXXXX/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612201200 C) 2612201900\\nE) AD CLSD TO ALL TRAFFIC EXC EMERGENCY.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9006",
+   "location": "CYUL",
+   "startValidity": "2026-12-10T00:00:00",
+   "endValidity": "2026-12-19T12:00:00",
+   "text": "{\"raw\": \"(Z0006/26 NOTAMN\\nQ) CZUL/QMXLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612100000 C) 2612191200\\nE) TWY B CLSD. EXPIRED.)\", \"english\": \"(Z0006/26 NOTAMN\\nQ) CZUL/QMXLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612100000 C) 2612191200\\nE) TWY B CLSD. EXPIRED.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9007",
+   "location": "CYUL",
+   "startValidity": "2027-01-15T00:00:00",
+   "endValidity": "2027-01-15T23:00:00",
+   "text": "{\"raw\": \"(Z0007/26 NOTAMN\\nQ) CZUL/QMXLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2701150000 C) 2701152300\\nE) TWY C CLSD. STARTS AFTER THE WINDOW.)\", \"english\": \"(Z0007/26 NOTAMN\\nQ) CZUL/QMXLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2701150000 C) 2701152300\\nE) TWY C CLSD. STARTS AFTER THE WINDOW.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  },
+  {
+   "type": "notam",
+   "pk": "9008",
+   "location": "CYUL",
+   "startValidity": "2026-12-20T15:00:00",
+   "endValidity": "2026-12-20T18:00:00",
+   "text": "{\"raw\": \"(Z0008/26 NOTAMC Z0001/26\\nQ) CZUL/QMRLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612201500 C) 2612201800\\nE) CANCEL Z0001/26.)\", \"english\": \"(Z0008/26 NOTAMC Z0001/26\\nQ) CZUL/QMRLC/IV/NBO/A/000/999/4528N07344W005\\nA) CYUL B) 2612201500 C) 2612201800\\nE) CANCEL Z0001/26.)\"}",
+   "hasError": false,
+   "position": {
+    "pointReference": "CYUL",
+    "radialDistance": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "pageSize": 1000,
+ "pageNum": 1,
+ "totalCount": 2,
+ "totalPages": 1,
+ "items": [
+  {
+   "properties": {
+    "coreNOTAMData": {
+     "notam": {
+      "id": "NOTAM_1_1",
+      "number": "A1234/26",
+      "type": "N",
+      "icaoLocation": "LFPG",
+      "location": "LFPG",
+      "effectiveStart": "2026-12-20T08:00:00.000Z",
+      "effectiveEnd": "2026-12-22T17:00:00.000Z",
+      "text": "RWY 08L/26R CLSD",
+      "icaoMessage": "A1234/26 NOTAMN\nQ) LFFF/QMRLC/IV/NBO/A/000/999/4859N00232E005\nA) LFPG B) 2612200800 C) 2612221700\nE) RWY 08L/26R CLSD DUE WORK IN PROGRESS."
+     }
+    }
+   }
+  },
+  {
+   "properties": {
+    "coreNOTAMData": {
+     "notam": {
+      "id": "NOTAM_1_2",
+      "number": "A1300/26",
+      "type": "N",
+      "icaoLocation": "LFPG",
+      "location": "LFPG",
+      "effectiveStart": "2026-12-19T00:00:00.000Z",
+      "effectiveEnd": "PERM",
+      "text": "OBST CRANE ERECTED",
+      "icaoMessage": "A1300/26 NOTAMN\nQ) LFFF/QOBCE/IV/M/AE/000/002/4859N00232E005\nA) LFPG B) 2612190000 C) PERM\nE) OBST CRANE ERECTED 1.2 NM NORTH OF ARP."
+     }
+    }
+   }
+  }
+ ]
+}
