@@ -17,4 +17,4 @@ COPY src ./src
 RUN pip install -e ".[agent]"
 
 # Default to running the orchestrator. Override with --command in compose.
-CMD ["python", "-m", "src.agent.orchestrator"]
+CMD ["python", "-m", "metar_copilot.agent.orchestrator"]

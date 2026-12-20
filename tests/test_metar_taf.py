@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from pytest_httpx import HTTPXMock
 
-from src.mcp_servers.metar_taf.server import (
+from metar_copilot.mcp_servers.metar_taf.server import (
     _normalize_icao,
     get_metar,
     get_metar_decoded,

@@ -13,7 +13,7 @@ This server exposes 4 tools via the Model Context Protocol:
 No API key is required — aviationweather.gov is fully open.
 
 Usage (stdio mode, for Claude Desktop / Cowork / Inspector):
-    python -m src.mcp_servers.metar_taf.server
+    python -m metar_copilot.mcp_servers.metar_taf.server
 
 Usage (programmatic, from an agent):
     See src/agent/orchestrator.py

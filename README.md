@@ -54,10 +54,10 @@ cp .env.example .env
 # Edit .env with your API keys
 
 # 3. Run a single MCP server (stdio mode) — for use with Claude Desktop, Cowork, etc.
-python -m src.mcp_servers.metar_taf.server
+python -m metar_copilot.mcp_servers.metar_taf.server
 
 # 4. Run the orchestrator agent (interactive REPL)
-python -m src.agent.orchestrator
+python -m metar_copilot.agent.orchestrator
 ```
 
 ## Using with Claude Desktop / Cowork
@@ -69,7 +69,7 @@ Add to your MCP client config:
   "mcpServers": {
     "metar-taf": {
       "command": "python",
-      "args": ["-m", "src.mcp_servers.metar_taf.server"],
+      "args": ["-m", "metar_copilot.mcp_servers.metar_taf.server"],
       "cwd": "/absolute/path/to/metar-mcp-copilot"
     }
   }

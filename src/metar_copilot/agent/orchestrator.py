@@ -30,6 +30,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import sys
 from dataclasses import dataclass
 
 # These imports are commented out so this file is parseable without the heavy
@@ -63,11 +64,11 @@ All times are UTC unless explicitly otherwise.
 """
 
 SERVERS = {
-    "metar-taf": ["python", "-m", "src.mcp_servers.metar_taf.server"],
-    "notam": ["python", "-m", "src.mcp_servers.notam.server"],
-    "airport-data": ["python", "-m", "src.mcp_servers.airport_data.server"],
-    "flight-tracking": ["python", "-m", "src.mcp_servers.flight_tracking.server"],
-    "fuel-altn": ["python", "-m", "src.mcp_servers.fuel_altn.server"],
+    "metar-taf": [sys.executable, "-m", "metar_copilot.mcp_servers.metar_taf.server"],
+    "notam": [sys.executable, "-m", "metar_copilot.mcp_servers.notam.server"],
+    "airport-data": [sys.executable, "-m", "metar_copilot.mcp_servers.airport_data.server"],
+    "flight-tracking": [sys.executable, "-m", "metar_copilot.mcp_servers.flight_tracking.server"],
+    "fuel-altn": [sys.executable, "-m", "metar_copilot.mcp_servers.fuel_altn.server"],
 }
 
 
