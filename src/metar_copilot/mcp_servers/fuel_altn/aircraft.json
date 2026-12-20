@@ -1,0 +1,28 @@
+{
+  "_comment": "Typical public figures, rounded, for educational estimates only. cruise_tas_kt: true airspeed at a typical cruise level; cruise_burn_kg_h: average cruise fuel flow; taxi_fuel_kg: taxi-out allowance; min_runway_ft: rough runway length needed at typical weights; max_fuel_kg: usable fuel capacity, standard tanks.",
+  "types": {
+    "A319": {"name": "Airbus A319", "cruise_tas_kt": 450, "cruise_burn_kg_h": 2300, "taxi_fuel_kg": 180, "min_runway_ft": 6000, "max_fuel_kg": 18700},
+    "A320": {"name": "Airbus A320ceo", "cruise_tas_kt": 450, "cruise_burn_kg_h": 2500, "taxi_fuel_kg": 200, "min_runway_ft": 6500, "max_fuel_kg": 18700},
+    "A20N": {"name": "Airbus A320neo", "cruise_tas_kt": 450, "cruise_burn_kg_h": 2200, "taxi_fuel_kg": 200, "min_runway_ft": 6500, "max_fuel_kg": 18700},
+    "A321": {"name": "Airbus A321ceo", "cruise_tas_kt": 450, "cruise_burn_kg_h": 2900, "taxi_fuel_kg": 220, "min_runway_ft": 7500, "max_fuel_kg": 18500},
+    "B738": {"name": "Boeing 737-800", "cruise_tas_kt": 453, "cruise_burn_kg_h": 2500, "taxi_fuel_kg": 200, "min_runway_ft": 7000, "max_fuel_kg": 20400},
+    "B38M": {"name": "Boeing 737 MAX 8", "cruise_tas_kt": 453, "cruise_burn_kg_h": 2200, "taxi_fuel_kg": 200, "min_runway_ft": 7000, "max_fuel_kg": 20700},
+    "A333": {"name": "Airbus A330-300", "cruise_tas_kt": 470, "cruise_burn_kg_h": 5800, "taxi_fuel_kg": 400, "min_runway_ft": 8500, "max_fuel_kg": 76500},
+    "A359": {"name": "Airbus A350-900", "cruise_tas_kt": 488, "cruise_burn_kg_h": 5800, "taxi_fuel_kg": 400, "min_runway_ft": 8500, "max_fuel_kg": 110700},
+    "B789": {"name": "Boeing 787-9", "cruise_tas_kt": 488, "cruise_burn_kg_h": 5500, "taxi_fuel_kg": 400, "min_runway_ft": 8500, "max_fuel_kg": 99200},
+    "B77W": {"name": "Boeing 777-300ER", "cruise_tas_kt": 490, "cruise_burn_kg_h": 7500, "taxi_fuel_kg": 500, "min_runway_ft": 10000, "max_fuel_kg": 142300},
+    "AT76": {"name": "ATR 72-600", "cruise_tas_kt": 275, "cruise_burn_kg_h": 700, "taxi_fuel_kg": 50, "min_runway_ft": 4500, "max_fuel_kg": 5000},
+    "E190": {"name": "Embraer E190", "cruise_tas_kt": 447, "cruise_burn_kg_h": 1900, "taxi_fuel_kg": 150, "min_runway_ft": 6500, "max_fuel_kg": 13000},
+    "CRJ9": {"name": "Bombardier CRJ900", "cruise_tas_kt": 447, "cruise_burn_kg_h": 1700, "taxi_fuel_kg": 120, "min_runway_ft": 6500, "max_fuel_kg": 8800}
+  },
+  "aliases": {
+    "A320CEO": "A320", "A320NEO": "A20N", "A321CEO": "A321",
+    "B737": "B738", "737": "B738", "737-800": "B738", "B737-800": "B738",
+    "737MAX": "B38M", "737MAX8": "B38M", "B737MAX8": "B38M",
+    "A330": "A333", "A330-300": "A333", "A350": "A359", "A350-900": "A359",
+    "B787": "B789", "787": "B789", "787-9": "B789",
+    "B777": "B77W", "777": "B77W", "777-300ER": "B77W",
+    "ATR72": "AT76", "ATR72-600": "AT76", "ATR": "AT76",
+    "E190": "E190", "EMBRAER190": "E190", "CRJ900": "CRJ9"
+  }
+}
