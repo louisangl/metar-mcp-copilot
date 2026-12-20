@@ -105,10 +105,6 @@ CI runs the same three steps on Python 3.11 and 3.12 for every push and pull req
 
 See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-## Learn the stack
-
-If you're new to MCP, agents, or aeronautical concepts, start with [`docs/LEARNING_GUIDE.pdf`](docs/LEARNING_GUIDE.pdf) — a self-contained guide covering everything you need to iterate on this project.
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
