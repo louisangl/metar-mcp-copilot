@@ -6,39 +6,41 @@
 - [x] `metar-taf` MCP server (functional)
 - [x] Test suite for `metar-taf` (with `pytest-httpx` mocks)
 - [x] Migrate to MCP Python SDK 2.x (`MCPServer`)
-- [ ] `notam` MCP server (FAA backend, then EUROCONTROL adapter)
-- [ ] `airport-data` MCP server (OurAirports CSV ingestion)
-- [ ] `flight-tracking` MCP server (OpenSky Network)
-- [ ] `fuel-altn` MCP server (great-circle + aircraft cruise table)
-- [ ] `orchestrator.py` ReAct loop with Groq tool calling (LangGraph once the tool catalog is stable)
-- [ ] Run the 10 scenarios in `examples/scenarios.json` and publish results
-- [ ] `docker-compose.yml` for local end-to-end
-- [ ] README polish + 30-second demo GIF
+- [x] `notam` MCP server: shared ICAO parser, Q-code decoding, criticality flag; NAV CANADA (keyless, Canada only) and FAA NOTAM API (credentials) backends
+- [x] `airport-data` MCP server (OurAirports CSVs, cached 30 days)
+- [x] `flight-tracking` MCP server (OpenSky Network, optional OAuth2)
+- [x] `fuel-altn` MCP server (great-circle + aircraft cruise table, alternates ranked by live METAR)
+- [x] Orchestrator: tool-calling loop over all five servers, any OpenAI-compatible API (local Ollama by default, Groq)
+- [x] Eval runner over `examples/scenarios.json`, results in `docs/eval/`
+- [x] `docker-compose.yml` for local end-to-end
+- [ ] 30-second demo GIF
 
 ## v0.2 — Production touches
 
 - [x] CI: GitHub Actions running lint, strict types and tests on push
 - [ ] Pre-commit hooks (ruff + mypy)
 - [ ] Structured logging with JSON output option
-- [ ] Caching layer for static data (airports CSV, ICAO tables)
+- [x] Caching layer for static data (airports CSV)
 - [ ] Rate limiting + retries on OpenSky calls
 - [ ] Per-server Dockerfiles + a `compose.yml` covering the lot
 - [ ] Langfuse integration for orchestrator traces (free tier)
+- [ ] FAA NOTAM backend checked against a live response; NATS adapter for UK airports
+- [ ] Short-lived cache of the OpenSky global snapshot (callsign lookups cost 4 credits)
 
 ## v0.3 — Aeronautical depth
 
-- [ ] METAR/TAF decoder built-in (not just raw text)
-- [ ] Q-code lookup table for NOTAMs
-- [ ] Aircraft type performance tables (A320/A330/A350/B737/B777/ATR72) in `data/aircraft.json`
+- [ ] METAR/TAF decoder built-in (not just raw text; v0.1 adds visibility in metres and ceiling)
+- [x] Q-code lookup table for NOTAMs
+- [x] Aircraft type performance tables (A320/A330/A350/B737/B777/ATR72...) in `fuel_altn/aircraft.json`
 - [ ] Equal-time-point and Point-of-no-return calculators for ETOPS routes
 - [ ] Crosswind / tailwind components for runway selection
 - [ ] AIRMET / SIGMET ingestion (severe-weather alerts)
 
 ## Stretch / blog-worthy
 
-- [ ] Multi-LLM benchmark (Claude vs GPT-4o vs Mistral on the 10 scenarios)
+- [ ] Multi-LLM benchmark on the eval scenarios (local 9B vs hosted models)
 - [ ] Voice interface for the dispatcher REPL (Whisper + ElevenLabs)
-- [ ] Embedded eval suite — track regression in scenario pass rate over commits
+- [ ] Track the scenario pass rate over commits
 - [ ] Public demo deployment (Cloud Run + Modal)
 
 ## Out of scope

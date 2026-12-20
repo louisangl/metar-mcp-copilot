@@ -1,0 +1,270 @@
+{
+  "meta": {
+    "provider": "ollama",
+    "model": "metar-copilot",
+    "tools": 17,
+    "date": "2026-12-20 11:57 UTC",
+    "run": "run 1, before fixes"
+  },
+  "scores": [
+    {
+      "id": "01-metar-single",
+      "passed": false,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [
+        "LFBO (Le Bourget, France)"
+      ],
+      "tools_called": [
+        "metar_taf__get_metar"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 21.1,
+      "prompt_tokens": 10708,
+      "completion_tokens": 244,
+      "answer": "Latest METAR for LFBO (Le Bourget, France):\n\n**METAR LFBO 201130Z AUTO 24014KT 9999 BKN016/// BKN031/// BKN056/// ///TCU 09/07 Q1004**\n\n- Wind: 240° at 14 kt\n- Visibility: 9999 (greater than 10 km)\n- Clouds: Broken at 1,600 ft, Broken at 3,100 ft, Broken at 5,600 ft\n- Temperature/Dewpoint: 09°C / 07°C\n- Altimeter: Q1004 hPa\n- TCU (Towering Cumulus) present\n\nThis observation is from 201130Z (20 December 2026, 11:30 UTC).",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "02-brief-route",
+      "passed": false,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [
+        "LFBO (Marina di Campo, Italy)"
+      ],
+      "tools_called": [
+        "metar_taf__get_weather_brief"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 59.5,
+      "prompt_tokens": 11348,
+      "completion_tokens": 1100,
+      "answer": "## Weather Brief: LFBO → LEMD (Departure 18:00 UTC)\n\n### Departure: LFBO (Marina di Campo, Italy)\n**Latest METAR:** `LFBO 201130Z AUTO 24014KT 9999 BKN016/// BKN031/// BKN056/// ///TCU 09/07 Q1004`  \n- Wind: 240° at 14 kt  \n- Visibility: 10 km+ (9999)  \n- Clouds: Broken at 1,600 ft, broken at 3,100 ft, broken at 5,600 ft; TCU at 7,000 ft  \n- Temp/Dewpoint: 09°C / 07°C (spread 2°C)  \n- Altimeter: Q1004  \n\n**TAF LFBO 201100Z valid 2012/2118:**\n- Forecast wind: 270° at 18 kt  \n- Visibility: 10 km+  \n- Clouds: FEW018 SCT025 BKN045  \n- **TEMPO 2012/2022:** Gusty winds up to 35 kt, visibility down to 3 km with SHRA (showers), broken clouds at 1,300 ft  \n- **TEMPO 2022/2107:** Visibility down to 4 km with showers, broken at 1,100 ft  \n- **BECMG 2107/2109:** Wind easing to 260° at 8 kt  \n- **PROB40 TEMPO 2115/2118:** Visibility down to 4 km with light rain (-RA), broken at 1,000 ft  \n\n**Note:** The departure is scheduled for 18:00 UTC. The TAF shows a PROB40 chance of reduced visibility (4 km) and light rain between 2115–2118 UTC, which is after your planned departure time. However, there are temporary conditions earlier in the period (2012/2022) with gusts to 35 kt and showers that could affect operations if delayed.\n\n---\n\n### Destination: LEMD (Madrid-Barajas, Spain)\n**Latest METAR:** `LEMD 201130Z 28021KT 9999 SCT070 11/02 Q1014 NOSIG`  \n- Wind: 280° at 21 kt  \n- Visibility: 10 km+  \n- Clouds: Scattered at 7,000 ft  \n- Temp/Dewpoint: 11°C / 02°C (spread 9°C)  \n- Altimeter: Q1014  \n\n**TAF LEMD 201100Z valid 2012/2118:**\n- Forecast wind: 270° at 15 kt  \n- Visibility: 10 km+  \n- Clouds: FEW040  \n- **TEMPO 2012/2018:** Gusty winds up to 30 kt  \n- **PROB40 TEMPO 2018/2022:** Gusts up to 25 kt  \n- **PROB40 TEMPO 2105/2110:** Gusts up to 25 kt  \n- **PROB30 TEMPO 2113/2116:** Drizzle (DZRA)  \n\n**Note:** The destination is forecast to have good visibility and scattered clouds. However, there are temporary gusty wind conditions expected around 18:00–20:00 UTC and again later in the evening. No significant weather phenomena are forecast for the arrival time window.\n\n---\n\n### Summary\n- **LFBO:** Good departure conditions at 18:00 UTC, but be aware of temporary gusty winds and showers earlier in the TAF period (2012/2022). The PROB40 chance of reduced visibility and light rain is after your planned departure.\n- **LEMD:** Favorable arrival conditions with good visibility and scattered clouds. Temporary gusty winds expected around 18:00–20:00 UTC, but no significant weather phenomena at the time of arrival.\n\n**Recommendation:** Monitor for any delays at LFBO due to temporary gusty winds and showers before 18:00 UTC. If delayed, consider the PROB40 chance of reduced visibility and light rain between 2115–2118 UTC.",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "03-notam-window",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "notam__get_notams"
+      ],
+      "tool_errors": 1,
+      "iterations": 2,
+      "duration_s": 8.8,
+      "prompt_tokens": 10595,
+      "completion_tokens": 147,
+      "answer": "No critical NOTAMs can be retrieved for LFPG at this time. The system requires FAA API credentials to access NOTAM data for European airports, which are not currently configured.\n\nIf you need operational information for LFPG, I can provide:\n- Current METAR/TAF weather observations\n- Airport reference data (runways, coordinates)\n- Live traffic in the area\n\nWould you like any of this instead?",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "04-runways",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "airport_data__list_runways"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 6.6,
+      "prompt_tokens": 10615,
+      "completion_tokens": 96,
+      "answer": "Toulouse-Blagnac (LFBO) has **2 runways**:\n\n- **Runway 14R/32L**: 11,483 ft (longest)\n- **Runway 14L/32R**: 9,843 ft",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "05-alternates",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "fuel_altn__find_alternates"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 22.9,
+      "prompt_tokens": 11218,
+      "completion_tokens": 416,
+      "answer": "Here are the top alternate airports for an A320 arriving at LEMD (Madrid), ranked by current weather suitability and distance:\n\n| Airport | ICAO | Distance (nm) | Bearing | Runway (ft) | Weather Category | Ceiling (ft) | Visibility (m) | Suitable |\n|---------|------|---------------|---------|-------------|------------------|--------------|----------------|----------|\n| Salamanca | LESA | 92.0 | 288° | 8,245 | VFR | — | 9,999 | ✅ Yes |\n| Valladolid | LEVD | 93.0 | 322° | 9,843 | MVFR | 2,600 | 9,999 | ✅ Yes |\n| Zaragoza | LEZG | 134.4 | 58° | 12,198 | VFR | — | 9,999 | ✅ Yes |\n| Vitoria | LEVT | 148.4 | 15° | 11,483 | IFR | 1,800 | 4,007 | ✅ Yes |\n| Valencia | LEVC | 154.4 | 112° | 8,858 | VFR | — | 9,999 | ✅ Yes |\n\nAll listed alternates are currently above simplified minima (ceiling ≥600 ft, visibility ≥1,500 m). Salamanca (LESA) and Valladolid (LEVD) are the closest options.",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "06-traffic-nearby",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "airport_data__find_airport",
+        "flight_tracking__aircraft_in_area"
+      ],
+      "tool_errors": 0,
+      "iterations": 3,
+      "duration_s": 20.7,
+      "prompt_tokens": 16242,
+      "completion_tokens": 331,
+      "answer": "One Air France aircraft is currently within 100 nm of Toulouse-Blagnac (LFBO):\n\n- **Callsign:** AFR82ZV  \n- **Position:** 43.7791°N, 1.2376°E  \n- **Altitude:** 34,000 ft (barometric) / 33,375 ft (geometric)  \n- **Ground speed:** 417 kt  \n- **Track:** 351°  \n- **Distance from Toulouse:** 10.5 nm  \n- **Bearing:** 329°  \n- **Squawk:** 1000  \n- **Last contact:** 2026-12-20T11:59:42Z  \n\nNo other Air France aircraft were detected in the area.",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "07-fuel-estimate",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "fuel_altn__estimate_trip_fuel"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 11.9,
+      "prompt_tokens": 10783,
+      "completion_tokens": 205,
+      "answer": "For an A320 flying from Toulouse (LFBO) to Madrid (LEMD):\n\n- **Total block fuel**: ~5,041 kg  \n  - Taxi: 200 kg  \n  - Trip: 2,314 kg  \n  - Contingency: 116 kg  \n  - Alternate: 1,162 kg  \n  - Final reserve: 1,250 kg  \n\n- **Great circle distance**: 289.5 nm  \n- **Estimated flight time**: ~56 minutes (including climb/descent/approach)\n\nThis is a rough estimate assuming standard cruise conditions and no wind.",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "08-callsign-position",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "flight_tracking__aircraft_by_callsign"
+      ],
+      "tool_errors": 1,
+      "iterations": 2,
+      "duration_s": 5.5,
+      "prompt_tokens": 10528,
+      "completion_tokens": 77,
+      "answer": "No aircraft with callsign AFR1234 is currently being tracked. This could mean the flight is not airborne, has not yet departed, or is outside ADS-B coverage.",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "09-multi-step",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "metar_taf__get_metar_decoded",
+        "metar_taf__get_metar_decoded",
+        "notam__get_notams",
+        "notam__get_notams",
+        "fuel_altn__estimate_trip_fuel"
+      ],
+      "tool_errors": 3,
+      "iterations": 2,
+      "duration_s": 37.6,
+      "prompt_tokens": 11486,
+      "completion_tokens": 536,
+      "answer": "**Weather:**\n- **LFML (Marseille)**: METAR unavailable (API error).\n- **GMMX (Marrakech)**: METAR 201130Z (11:30 UTC): 07007KT, visibility 8000m, SCT010 BKN020, temp 15°C/dewp 12°C, altim 1028 hPa. Flight category MVFR due to broken clouds at 2000 ft.\n\n**NOTAMs:**\n- No NOTAM data available for LFML or GMMX (FAA credentials required for non-Canadian airports).\n\n**Fuel estimate (A320):**\n- Great circle: 948 nm\n- Estimated flight time: 148 min (+15 min climb/descent/approach)\n- Total block fuel: **8,946 kg** (taxi 200 + trip 6,153 + contingency 308 + alternate 1,035 + final reserve 1,250)\n- Alternate suggested: GMMZ (Ouarzazate), 70 nm from GMMX (weather not checked)\n- CO₂ trip: 19,445 kg\n\n**Note:** Weather at LFML could not be retrieved. Consider checking alternative sources for Marseille before dispatch.",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "10-decision-support",
+      "passed": false,
+      "tools_ok": false,
+      "facts_ok": true,
+      "missing_tool_groups": [
+        [
+          "metar_taf__get_weather_brief",
+          "metar_taf__get_taf",
+          "metar_taf__get_taf_decoded"
+        ]
+      ],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "metar_taf__get_metar_decoded",
+        "metar_taf__get_metar_decoded",
+        "notam__get_notams",
+        "notam__get_notams"
+      ],
+      "tool_errors": 2,
+      "iterations": 2,
+      "duration_s": 27.4,
+      "prompt_tokens": 11400,
+      "completion_tokens": 511,
+      "answer": "Current weather:\n\n**LFBO (Toulouse):** METAR 201130Z (11:30 UTC)  \n- Wind 240°/14 kt, visibility 6+ km, ceiling BKN at 1600 ft  \n- Flight category MVFR (due to low cloud base)\n\n**LEMD (Madrid):** METAR 201130Z (11:30 UTC)  \n- Wind 280°/21 kt, visibility 6+ km, SCT at 7000 ft  \n- VFR conditions\n\nNOTAMs: No NOTAM data available for these airports with the current backend.\n\n**Assessment:**\n- LFBO has MVFR conditions (ceiling 1600 ft). For an A320, this is generally acceptable for departure if your operator's minima allow it.\n- LEMD is VFR with good visibility and high cloud base.\n- Winds are moderate at both airports.\n\n**Recommendation:** You can depart now if your company’s minimums allow MVFR departure from LFBO. If you prefer to wait for better conditions, a 1-hour delay would likely improve the ceiling slightly (TAF not yet fetched), but there’s no urgent weather reason to hold unless your operator requires VFR departure minima.\n\nWould you like me to fetch the TAFs to see forecast trends?",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "11-fr-alternate",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "airport_data__find_airport",
+        "fuel_altn__find_alternates"
+      ],
+      "tool_errors": 0,
+      "iterations": 3,
+      "duration_s": 33.4,
+      "prompt_tokens": 17312,
+      "completion_tokens": 614,
+      "answer": "Pour un atterrissage à Marseille (LFML) en A320, voici les terrains de dégagement recommandés selon la météo actuelle (METAR 201130Z) :\n\n**Meilleures options :**\n\n1. **LFTW - Nîmes-Arles-Camargue** (39 nm au nord-ouest)\n   - Runway : 8 005 ft\n   - Météo : VFR, plafond 21 000 ft, visibilité 10 km+\n   - Vent : 250°/3 kt\n\n2. **LFTH - Toulon-Hyères** (46 nm au sud-est)\n   - Runway : 6 955 ft\n   - Météo : VFR, visibilité 10 km+\n   - Vent : 320°/4 kt\n   - *Note : TEMPORAIRE précipitations légères (-SHRA)*\n\n3. **LFMT - Montpellier** (55 nm au nord-ouest)\n   - Runway : 8 530 ft\n   - Météo : VFR, CAVOK\n   - Vent : 270°/9 kt\n\n4. **LFMU - Béziers** (81 nm à l'ouest)\n   - Runway : 6 562 ft\n   - Météo : VFR, CAVOK\n   - Vent : 270°/16 kt\n\n5. **LFMN - Nice** (88 nm au sud-est)\n   - Runway : 9 721 ft\n   - Météo : VFR, plafond FEW033\n   - Vent : 220°/8 kt\n\n**Recommandation :** LFTW (Nîmes) est le plus proche avec une excellente météo. LFMT (Montpellier) offre la plus longue piste disponible. Tous ces terrains sont actuellement au-dessus des minima simplifiés pour un A320 (plafond 600 ft, visibilité 1500 m).",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "12-fr-name-lookup",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "misnamed_airports": [],
+      "tools_called": [
+        "metar_taf__get_metar_decoded"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 11.7,
+      "prompt_tokens": 10761,
+      "completion_tokens": 207,
+      "answer": "Voici le dernier rapport METAR pour Madrid-Barajas (LEMD), émis à 11:30 UTC :\n\n**Conditions actuelles :**\n- **Vent :** 280° à 21 nœuds (environ 40 km/h)\n- **Visibilité :** > 6 miles (excellente, > 10 km)\n- **Température :** +11°C\n- **Point de rosée :** +2°C\n- **Pression :** Q1014 hPa\n- **Couverture nuageuse :** Épars (SCT) à 7 000 pieds\n\n**Catégorie de vol :** VFR (visibilité visuelle favorable).",
+      "calls": [],
+      "error": null
+    }
+  ]
+}
