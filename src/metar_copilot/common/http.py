@@ -7,6 +7,7 @@ leaves it nothing to act on. Every server goes through these helpers.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 from typing import Any
 
@@ -14,6 +15,8 @@ import httpx
 from mcp.server.mcpserver.exceptions import ToolError
 
 DEFAULT_TIMEOUT = 10.0  # seconds
+RETRY_STATUSES = frozenset({500, 502, 503, 504})
+RETRY_DELAY_S = 0.5  # one retry, GET only: public APIs fail transiently
 
 Params = Mapping[str, str | int | float]
 
@@ -28,18 +31,32 @@ async def request(
     headers: Mapping[str, str] | None = None,
     timeout: float = DEFAULT_TIMEOUT,
 ) -> httpx.Response:
-    """Send a request; raise ToolError("<source> request failed: ...") on any failure."""
-    try:
-        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-            r = await client.request(method, url, params=params, data=data, headers=headers)
-            r.raise_for_status()
-    except httpx.HTTPStatusError as exc:
-        status = exc.response.status_code
-        hint = " (rate limited, retry later)" if status == 429 else ""
-        raise ToolError(f"{source} request failed: HTTP {status}{hint}") from exc
-    except httpx.HTTPError as exc:
-        raise ToolError(f"{source} request failed: {type(exc).__name__} {exc}".rstrip()) from exc
-    return r
+    """Send a request; raise ToolError("<source> request failed: ...") on any failure.
+
+    A GET is retried once after a 5xx or a network error (timeouts included).
+    """
+    attempts = 2 if method == "GET" else 1
+    for attempt in range(1, attempts + 1):
+        retry = attempt < attempts
+        try:
+            async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+                r = await client.request(method, url, params=params, data=data, headers=headers)
+                r.raise_for_status()
+            return r
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            if retry and status in RETRY_STATUSES:
+                await asyncio.sleep(RETRY_DELAY_S)
+                continue
+            hint = " (rate limited, retry later)" if status == 429 else ""
+            raise ToolError(f"{source} request failed: HTTP {status}{hint}") from exc
+        except httpx.HTTPError as exc:
+            if retry and isinstance(exc, httpx.TransportError):
+                await asyncio.sleep(RETRY_DELAY_S)
+                continue
+            message = f"{source} request failed: {type(exc).__name__} {exc}".rstrip()
+            raise ToolError(message) from exc
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 async def get(url: str, *, source: str, **kwargs: Any) -> httpx.Response:

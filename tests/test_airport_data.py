@@ -97,6 +97,8 @@ async def test_load_without_cache_and_download_failure_raises_tool_error(
     monkeypatch.setenv("METAR_COPILOT_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("METAR_COPILOT_OFFLINE")
     airports.reset_cache()
-    httpx_mock.add_response(url=f"{airports.BASE_URL}/airports.csv", status_code=503)
+    httpx_mock.add_response(
+        url=f"{airports.BASE_URL}/airports.csv", status_code=503, is_reusable=True
+    )
     with pytest.raises(ToolError, match="Could not download OurAirports data"):
         await airports.load()

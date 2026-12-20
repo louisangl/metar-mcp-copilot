@@ -129,7 +129,7 @@ async def test_in_area_rate_limit_is_toolerror(httpx_mock: HTTPXMock):
 async def test_in_area_network_failure_is_toolerror(httpx_mock: HTTPXMock):
     import httpx
 
-    httpx_mock.add_exception(httpx.ConnectTimeout("boom"))
+    httpx_mock.add_exception(httpx.ConnectTimeout("boom"), is_reusable=True)
     with pytest.raises(ToolError, match="OpenSky request failed"):
         await aircraft_in_area(*LFBO)
 

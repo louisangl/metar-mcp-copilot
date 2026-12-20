@@ -204,7 +204,7 @@ async def test_get_notams_uncovered_airport_explains_configuration(httpx_mock: H
 
 
 async def test_get_notams_upstream_failure(httpx_mock: HTTPXMock):
-    httpx_mock.add_response(url=NAV_URL, status_code=503)
+    httpx_mock.add_response(url=NAV_URL, status_code=503, is_reusable=True)
     with pytest.raises(ToolError, match=r"NAV CANADA request failed: HTTP 503"):
         await get_notams("CYUL")
 

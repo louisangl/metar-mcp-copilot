@@ -7,9 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from metar_copilot.common import airports
+from metar_copilot.common import airports, http
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def _no_retry_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(http, "RETRY_DELAY_S", 0.0)
 
 
 @pytest.fixture

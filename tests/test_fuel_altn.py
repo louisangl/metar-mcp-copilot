@@ -125,6 +125,6 @@ async def test_find_alternates_long_runway_requirement_excludes_short_fields(htt
 
 
 async def test_find_alternates_upstream_failure(httpx_mock: HTTPXMock):
-    httpx_mock.add_response(url=METAR_URL, status_code=500)
+    httpx_mock.add_response(url=METAR_URL, status_code=500, is_reusable=True)
     with pytest.raises(ToolError, match=r"aviationweather\.gov request failed"):
         await find_alternates("LEMD")
