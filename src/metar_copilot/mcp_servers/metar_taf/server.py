@@ -170,7 +170,7 @@ async def get_metar_decoded(icao: str) -> dict[str, Any]:
             params={"ids": code, "format": "json"},
         )
         r.raise_for_status()
-        data = r.json()
+        data: list[dict[str, Any]] = r.json()
 
     if not data:
         return {"error": f"No METAR available for {code}."}
@@ -201,7 +201,7 @@ async def get_taf_decoded(icao: str) -> dict[str, Any]:
             params={"ids": code, "format": "json"},
         )
         r.raise_for_status()
-        data = r.json()
+        data: list[dict[str, Any]] = r.json()
 
     if not data:
         return {"error": f"No TAF available for {code}."}
@@ -237,7 +237,8 @@ async def get_weather_brief(icao_codes: list[str]) -> dict[str, dict[str, str]]:
             taf = await get_taf(icao)
         except Exception as exc:  # noqa: BLE001
             taf = f"error: {exc}"
-        brief[_normalize_icao(icao) if len(icao) == 4 else icao] = {
+        # Key by the cleaned-up code so " lfbo " and "LFBO" land on the same entry.
+        brief[icao.strip().upper()] = {
             "metar": metar,
             "taf": taf,
         }

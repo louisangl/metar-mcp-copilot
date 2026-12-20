@@ -115,7 +115,7 @@ async def test_get_metar_decoded_empty_returns_error(httpx_mock: HTTPXMock):
 
 
 async def test_get_weather_brief_aggregates_multiple(httpx_mock: HTTPXMock):
-    # 2 airports × 2 calls (METAR + TAF) = 4 mocks
+    # 2 airports x 2 calls (METAR + TAF) = 4 mocks
     httpx_mock.add_response(
         url=f"{BASE}/metar?ids=LFBO&format=raw&hours=2",
         text="LFBO 221200Z 32008KT 9999 18/06 Q1023",
@@ -137,3 +137,21 @@ async def test_get_weather_brief_aggregates_multiple(httpx_mock: HTTPXMock):
     assert set(brief.keys()) == {"LFBO", "LEMD"}
     assert "Q1023" in brief["LFBO"]["metar"]
     assert "CAVOK" in brief["LEMD"]["metar"]
+
+
+async def test_get_weather_brief_keys_by_normalized_icao(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(
+        url=f"{BASE}/metar?ids=LFBO&format=raw&hours=2",
+        text="LFBO 221200Z 32008KT 9999 18/06 Q1023",
+    )
+    httpx_mock.add_response(url=f"{BASE}/taf?ids=LFBO&format=raw", text="TAF LFBO ...")
+
+    brief = await get_weather_brief([" lfbo "])
+    assert list(brief.keys()) == ["LFBO"]
+    assert "Q1023" in brief["LFBO"]["metar"]
+
+
+async def test_get_weather_brief_reports_invalid_code_inline():
+    brief = await get_weather_brief(["XX"])
+    assert brief["XX"]["metar"].startswith("error: Invalid ICAO code")
+    assert brief["XX"]["taf"].startswith("error: Invalid ICAO code")
