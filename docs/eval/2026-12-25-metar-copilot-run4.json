@@ -1,0 +1,1020 @@
+{
+  "meta": {
+    "provider": "ollama",
+    "model": "metar-copilot",
+    "tools": 19,
+    "date": "2026-12-25 12:09 UTC"
+  },
+  "scores": [
+    {
+      "id": "01-metar-single",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "metar_taf__get_metar"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 40.4,
+      "prompt_tokens": 13324,
+      "completion_tokens": 174,
+      "answer": "METAR LFBO 251130Z:\nAUTO 32003KT 300V010 9000 OVC002 05/05 Q1033\n\nLatest observation from 11:30Z:\n- Wind: 320° at 3 kt, variable 300-010°\n- Visibility: 9 km\n- Clouds: OVC002 (overcast at 200 ft)\n- Temperature/Dewpoint: 05/05°C\n- Altimeter: Q1033",
+      "calls": [
+        {
+          "name": "metar_taf__get_metar",
+          "arguments": {
+            "icao": "LFBO"
+          },
+          "is_error": false,
+          "duration_s": 11.71,
+          "result_preview": "METAR LFBO 251130Z AUTO 32003KT 300V010 9000 OVC002 05/05 Q1033\nMETAR LFBO 251100Z AUTO VRB02KT 1600 0900S R32R/1700N R14L/P2000 R32L/1200U R14R/1600U BR BCFG OVC001 05/05 Q1033\nMETAR LFBO 251030Z AUTO 29003KT 240V340 0600 0550W R32R/0800N R14L/0800N R32L/1300N R14R/1000D FG VV/// 05/05 Q1033\nMETAR "
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "02-brief-route",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "fuel_altn__prepare_flight",
+        "notam__get_notams",
+        "notam__get_notams",
+        "metar_taf__get_metar",
+        "metar_taf__get_taf",
+        "metar_taf__get_metar",
+        "metar_taf__get_taf",
+        "metar_taf__get_metar",
+        "metar_taf__get_taf"
+      ],
+      "tool_errors": 2,
+      "iterations": 4,
+      "duration_s": 124.2,
+      "prompt_tokens": 30520,
+      "completion_tokens": 1132,
+      "answer": "Flight LFBO-LEMD departing 18:00 UTC tonight (A320):\n\n**Departure (LFBO):**\n- Latest METAR 251200Z: visibility 10 km, OVC003, 06/06, Q1032\n- TAF forecast 17:00-19:00 UTC: visibility 3000 m, ceiling 300 ft, brume (mist)\n- TAF forecast 18:00-20:00 UTC: visibility 800 m, sky obscured, fog (brouillard)\n- **Verdict: below minima** for departure at 18:00 UTC\n\n**Destination (LEMD):**\n- Latest METAR 251130Z: CAVOK, 09/02, Q1033\n- TAF forecast: CAVOK (visibility 10 km or more, no ceiling)\n- **Verdict: above minima** for arrival at 18:56 UTC\n\n**Alternate (LEZG - Zaragoza):**\n- Latest METAR 251130Z: CAVOK, 10/02, Q1031\n- TAF forecast: CAVOK\n- **Verdict: above minima**\n- Distance: 134 nm northeast\n- Longest runway: 12,198 ft\n\n**Fuel:**\n- Total block fuel: 5,289 kg\n- Within capacity: yes\n\n**Recommendation:**\nDeparture below minima at 18:00 UTC due to forecast fog (visibility 800 m, sky obscured). Consider delaying departure until conditions improve or check if the 17:00-19:00 forecast period (visibility 3000 m, ceiling 300 ft) is acceptable. Destination and alternate are above minima.",
+      "calls": [
+        {
+          "name": "fuel_altn__prepare_flight",
+          "arguments": {
+            "departure": "LFBO",
+            "destination": "LEMD",
+            "departure_utc": "2026-12-25 18:00",
+            "aircraft_type": "A320"
+          },
+          "is_error": false,
+          "duration_s": 11.39,
+          "result_preview": "{\"aircraft\":\"Airbus A320ceo\",\"distance_nm\":289.5,\"flight_time_min\":56,\"departure\":{\"airport\":\"LFBO\",\"name\":\"Toulouse/Blagnac Arpt\",\"time\":\"25 Dec 18:00 UTC\",\"verdict\":\"below minima\",\"forecast\":[\"main forecast, until 25 Dec 18:00 UTC: visibility 10 km or more, no ceiling: above minima\",\"main forecast"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LFBO",
+            "hours_ahead": "24"
+          },
+          "is_error": true,
+          "duration_s": 0.6,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFBO could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LEMD",
+            "hours_ahead": "24"
+          },
+          "is_error": true,
+          "duration_s": 0.6,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LEMD could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "metar_taf__get_metar",
+          "arguments": {
+            "icao": "LFBO",
+            "hours": 2
+          },
+          "is_error": false,
+          "duration_s": 0.42,
+          "result_preview": "METAR LFBO 251200Z AUTO 25003KT 180V300 9999 OVC003 06/06 Q1032\nMETAR LFBO 251130Z AUTO 32003KT 300V010 9000 OVC002 05/05 Q1033\nMETAR LFBO 251100Z AUTO VRB02KT 1600 0900S R32R/1700N R14L/P2000 R32L/1200U R14R/1600U BR BCFG OVC001 05/05 Q1033\nMETAR LFBO 251030Z AUTO 29003KT 240V340 0600 0550W R32R/08"
+        },
+        {
+          "name": "metar_taf__get_taf",
+          "arguments": {
+            "icao": "LFBO"
+          },
+          "is_error": false,
+          "duration_s": 3.36,
+          "result_preview": "TAF LFBO 251100Z 2512/2618 31006KT 6000 OVC002 \n  PROB40 \n  TEMPO 2512/2513 3000 BR \n  BECMG 2513/2515 BKN006 \n  BECMG 2517/2519 VRB03KT 3000 BR OVC002 \n  TEMPO 2520/2610 0400 FG VV/// \n  BECMG 2611/2613 9999 NSW BKN006 \n  BECMG 2614/2616 31008KT SCT012"
+        },
+        {
+          "name": "metar_taf__get_metar",
+          "arguments": {
+            "icao": "LEMD",
+            "hours": 2
+          },
+          "is_error": false,
+          "duration_s": 0.34,
+          "result_preview": "METAR LEMD 251130Z VRB02KT CAVOK 09/02 Q1033 NOSIG\nMETAR LEMD 251100Z VRB01KT CAVOK 07/01 Q1033 NOSIG\nMETAR LEMD 251030Z 00000KT CAVOK 06/M00 Q1034 NOSIG"
+        },
+        {
+          "name": "metar_taf__get_taf",
+          "arguments": {
+            "icao": "LEMD"
+          },
+          "is_error": false,
+          "duration_s": 0.29,
+          "result_preview": "TAF LEMD 251100Z 2512/2618 VRB04KT CAVOK TX16/2515Z TNM01/2606Z"
+        },
+        {
+          "name": "metar_taf__get_metar",
+          "arguments": {
+            "icao": "LEZG",
+            "hours": 2
+          },
+          "is_error": false,
+          "duration_s": 7.03,
+          "result_preview": "METAR LEZG 251130Z 28014KT 260V320 CAVOK 10/02 Q1031 NOSIG\nMETAR LEZG 251100Z 28013KT CAVOK 10/03 Q1031 NOSIG\nMETAR LEZG 251030Z 29013KT CAVOK 10/03 Q1032 NOSIG"
+        },
+        {
+          "name": "metar_taf__get_taf",
+          "arguments": {
+            "icao": "LEZG"
+          },
+          "is_error": false,
+          "duration_s": 2.53,
+          "result_preview": "TAF LEZG 251100Z 2512/2612 27010KT CAVOK TX16/2515Z TN04/2606Z \n  BECMG 2519/2521 27005KT"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "03-notam-window",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "notam__get_notams"
+      ],
+      "tool_errors": 1,
+      "iterations": 2,
+      "duration_s": 37.6,
+      "prompt_tokens": 13137,
+      "completion_tokens": 93,
+      "answer": "No critical NOTAMs can be checked for LFPG at this time. The backend requires FAA credentials for non-Canadian airports, which are not currently available.",
+      "calls": [
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LFPG",
+            "hours_ahead": 24,
+            "critical_only": true
+          },
+          "is_error": true,
+          "duration_s": 0.01,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFPG could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "04-runways",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "airport_data__list_runways"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 35.5,
+      "prompt_tokens": 13138,
+      "completion_tokens": 125,
+      "answer": "Toulouse-Blagnac (TLS) has 2 runways:\n- Runway 14R/32L: 11,483 ft (3,500 m)\n- Runway 14L/32R: 9,843 ft (3,000 m)\n\nThe longest runway is 11,483 ft (3,500 m).",
+      "calls": [
+        {
+          "name": "airport_data__list_runways",
+          "arguments": {
+            "code": "TLS"
+          },
+          "is_error": false,
+          "duration_s": 0.49,
+          "result_preview": "{\"le_ident\":\"14R\",\"he_ident\":\"32L\",\"length_ft\":11483,\"width_ft\":148,\"surface\":\"ASP\",\"lighted\":true,\"closed\":false,\"le_heading_deg_true\":143.0,\"hard_surface\":true}\n{\"le_ident\":\"14L\",\"he_ident\":\"32R\",\"length_ft\":9843,\"width_ft\":148,\"surface\":\"ASP\",\"lighted\":true,\"closed\":false,\"le_heading_deg_true\":14"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "05-alternates",
+      "passed": false,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [
+        "200"
+      ],
+      "tools_called": [
+        "fuel_altn__find_alternates"
+      ],
+      "tool_errors": 0,
+      "iterations": 3,
+      "duration_s": 74.9,
+      "prompt_tokens": 21148,
+      "completion_tokens": 562,
+      "answer": "If Madrid (LEMD) weather goes below minima tonight, the best alternate for an A320 is Zaragoza (LEZG), 134 nm northeast, arriving at 18:34 UTC.\n\n- LEZG: 34 min flight, runway 12,198 ft, forecast above minima (visibility 10 km+, no ceiling)\n- LEVT: 36 min, 148 nm north, runway 11,483 ft, above minima\n- LEVC: 37 min, 154 nm east, runway 8,858 ft, above minima\n- LELN: 37 min, 157 nm northwest, runway 9,843 ft, above minima (possible fog but still above minima)\n- LEPP: 38 min, 162 nm northeast, runway 7,241 ft, above minima\n\nAll five alternates are within 200 nm and have runways long enough for an A320. Zaragoza is the nearest and fastest option.",
+      "calls": [
+        {
+          "name": "fuel_altn__find_alternates",
+          "arguments": {
+            "destination": "LEMD",
+            "aircraft_type": "A320",
+            "arrival_utc": "2026-12-25 18:00",
+            "max_results": 5
+          },
+          "is_error": false,
+          "duration_s": 0.39,
+          "result_preview": "{\"destination\":\"LEMD\",\"arrival\":\"25 Dec 18:00 UTC\",\"minima\":\"ceiling 600 ft, visibility 1500 m (simplified, for an alternate)\",\"alternates\":[{\"airport\":\"LEZG\",\"name\":\"Zaragoza Airport\",\"time\":\"25 Dec 18:34 UTC\",\"verdict\":\"above minima\",\"forecast\":[\"main forecast: visibility 10 km or more, no ceiling"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "06-traffic-nearby",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "flight_tracking__aircraft_in_area"
+      ],
+      "tool_errors": 1,
+      "iterations": 2,
+      "duration_s": 44.9,
+      "prompt_tokens": 13097,
+      "completion_tokens": 162,
+      "answer": "I'm unable to retrieve the current aircraft positions due to a connection timeout with the OpenSky service. The system is experiencing technical difficulties at this moment.\n\nPlease try again in a few minutes, or I can check the weather and NOTAMs for Toulouse (TLS) in the meantime if that would be helpful.",
+      "calls": [
+        {
+          "name": "flight_tracking__aircraft_in_area",
+          "arguments": {
+            "center_lat": 43.6222,
+            "center_lon": 1.3644,
+            "radius_nm": 100,
+            "callsign_prefix": "AFR",
+            "max_results": 25
+          },
+          "is_error": true,
+          "duration_s": 20.57,
+          "result_preview": "ERROR: Error executing tool aircraft_in_area: OpenSky request failed: ConnectTimeout"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "07-fuel-estimate",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "fuel_altn__estimate_trip_fuel"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 33.2,
+      "prompt_tokens": 13324,
+      "completion_tokens": 199,
+      "answer": "An A320 burns roughly 5,041 kg of fuel for a block flight from Toulouse (LFBO) to Madrid (LEMD).\n\nBreakdown:\n- Taxi: 200 kg\n- Trip (cruise): 2,314 kg\n- Contingency (5%): 116 kg\n- Alternate fuel: 1,162 kg\n- Final reserve (30 min): 1,250 kg\n- Total: 5,041 kg\n\nThe flight time is about 56 minutes, covering 289.5 nm great circle distance.",
+      "calls": [
+        {
+          "name": "fuel_altn__estimate_trip_fuel",
+          "arguments": {
+            "departure": "TLS",
+            "destination": "MAD",
+            "aircraft_type": "A320"
+          },
+          "is_error": false,
+          "duration_s": 0.03,
+          "result_preview": "{\"aircraft\":{\"code\":\"A320\",\"name\":\"Airbus A320ceo\"},\"departure\":{\"ident\":\"LFBO\",\"name\":\"Toulouse-Blagnac Airport\"},\"destination\":{\"ident\":\"LEMD\",\"name\":\"Adolfo Suárez Madrid–Barajas Airport\"},\"great_circle_nm\":289.5,\"est_flight_time_min\":56,\"fuel_kg\":{\"taxi\":200,\"trip\":2314,\"contingency\":116,\"altern"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "08-callsign-position",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "flight_tracking__aircraft_by_callsign"
+      ],
+      "tool_errors": 1,
+      "iterations": 2,
+      "duration_s": 26.2,
+      "prompt_tokens": 13029,
+      "completion_tokens": 95,
+      "answer": "I couldn't retrieve the position of AFR1234 due to a connection timeout with the OpenSky service. The flight tracking system is currently unavailable.\n\nPlease try again in a few minutes, or I can check aircraft in a specific area if you provide coordinates.",
+      "calls": [
+        {
+          "name": "flight_tracking__aircraft_by_callsign",
+          "arguments": {
+            "callsign": "AFR1234"
+          },
+          "is_error": true,
+          "duration_s": 20.55,
+          "result_preview": "ERROR: Error executing tool aircraft_by_callsign: OpenSky request failed: ConnectTimeout"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "09-multi-step",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "metar_taf__get_metar_decoded",
+        "metar_taf__get_metar_decoded",
+        "notam__get_notams",
+        "notam__get_notams",
+        "fuel_altn__estimate_trip_fuel"
+      ],
+      "tool_errors": 2,
+      "iterations": 2,
+      "duration_s": 26.2,
+      "prompt_tokens": 14238,
+      "completion_tokens": 483,
+      "answer": "METAR LFML 251200Z: 32018KT CAVOK 15/02 Q1020, VFR, vis 6+, altim 1020.\nMETAR GMMX 251200Z: 05004KT CAVOK 19/09 Q1028 NOSIG, VFR, vis 6+, altim 1028.\n\nNOTAMs: Not available for LFML and GMMX (FAA credentials required for non-Canadian airports).\n\nFuel estimate A320 LFML-GMMX:\n- Great circle: 948 nm\n- Est flight time: 148 min\n- Total block fuel: 8946 kg (within capacity 18700 kg)\n- Alternate: GMMZ (Ouarzazate), 70 nm, 25 min\n- Breakdown: taxi 200 kg, trip 6153 kg, contingency 308 kg, alternate 1035 kg, final reserve 1250 kg.",
+      "calls": [
+        {
+          "name": "metar_taf__get_metar_decoded",
+          "arguments": {
+            "icao": "LFML"
+          },
+          "is_error": false,
+          "duration_s": 0.27,
+          "result_preview": "{\"icaoId\":\"LFML\",\"receiptTime\":\"2026-12-25T12:02:18.661Z\",\"obsTime\":1798200000,\"reportTime\":\"2026-12-25T12:00:00.000Z\",\"temp\":15,\"dewp\":2,\"wdir\":320,\"wspd\":18,\"visib\":\"6+\",\"altim\":1020,\"qcField\":2,\"metarType\":\"METAR\",\"rawOb\":\"METAR LFML 251200Z AUTO 32018KT CAVOK 15/02 Q1020\",\"lat\":43.438,\"lon\":5.21"
+        },
+        {
+          "name": "metar_taf__get_metar_decoded",
+          "arguments": {
+            "icao": "GMMX"
+          },
+          "is_error": false,
+          "duration_s": 0.27,
+          "result_preview": "{\"icaoId\":\"GMMX\",\"receiptTime\":\"2026-12-25T12:03:09.936Z\",\"obsTime\":1798200000,\"reportTime\":\"2026-12-25T12:00:00.000Z\",\"temp\":19,\"dewp\":9,\"wdir\":50,\"wspd\":4,\"visib\":\"6+\",\"altim\":1028,\"qcField\":16,\"metarType\":\"METAR\",\"rawOb\":\"METAR GMMX 251200Z 05004KT 360V090 CAVOK 19/09 Q1028 NOSIG\",\"lat\":31.607,\"l"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LFML",
+            "critical_only": true
+          },
+          "is_error": true,
+          "duration_s": 0.02,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFML could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "GMMX",
+            "critical_only": true
+          },
+          "is_error": true,
+          "duration_s": 0.02,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for GMMX could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "fuel_altn__estimate_trip_fuel",
+          "arguments": {
+            "departure": "LFML",
+            "destination": "GMMX",
+            "aircraft_type": "A320"
+          },
+          "is_error": false,
+          "duration_s": 0.03,
+          "result_preview": "{\"aircraft\":{\"code\":\"A320\",\"name\":\"Airbus A320ceo\"},\"departure\":{\"ident\":\"LFML\",\"name\":\"Marseille Provence Airport\"},\"destination\":{\"ident\":\"GMMX\",\"name\":\"Marrakesh Menara Airport\"},\"great_circle_nm\":947.7,\"est_flight_time_min\":148,\"fuel_kg\":{\"taxi\":200,\"trip\":6153,\"contingency\":308,\"alternate\":1035"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "10-decision-support",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "metar_taf__get_metar_decoded",
+        "metar_taf__get_metar_decoded",
+        "metar_taf__get_taf_decoded",
+        "metar_taf__get_taf_decoded",
+        "notam__get_notams",
+        "notam__get_notams"
+      ],
+      "tool_errors": 2,
+      "iterations": 2,
+      "duration_s": 39.1,
+      "prompt_tokens": 14675,
+      "completion_tokens": 703,
+      "answer": "Based on the current weather data, here's the situation for departing LFBO for LEMD right now in an A320:\n\n**Current conditions (METAR LFBO 251200Z):**\n- Flight category: LIFR (Low Instrument Flight Rules)\n- Visibility: 10 km or more (6+)\n- Ceiling: 300 ft (OVC003)\n- Wind: 250° 3 kt\n- Temperature/Dewpoint: 6°C/6°C (foggy conditions)\n\n**TAF LFBO forecast for next 2 hours:**\n- 12:00-13:00 UTC: wind 310° 6 kt, visibility 6000 m, ceiling 200 ft\n- 40% chance of visibility 3000 m with mist\n\n**LEMD destination (METAR LEMD 251200Z):**\n- Flight category: VFR\n- Visibility: 10 km or more\n- Ceiling: clear\n- Wind: variable 2 kt\n\n**Assessment:**\nThe departure from LFBO is currently in LIFR conditions with a low ceiling of 300 ft. The TAF shows the ceiling will remain low (200-600 ft) through the next few hours, with visibility potentially dropping to 3000 m. However, the destination LEMD has excellent VFR conditions.\n\n**Recommendation:**\nYou can depart now if your departure minima allow for LIFR conditions. The low ceiling at LFBO is the main concern, but this is a departure, not an arrival. If you need to wait for better conditions, the forecast suggests conditions may improve slightly after 13:00 UTC with ceiling rising to 600 ft, but visibility will remain limited.\n\nNote: NOTAMs could not be retrieved for these airports due to API credential requirements for non-Canadian airports.",
+      "calls": [
+        {
+          "name": "metar_taf__get_metar_decoded",
+          "arguments": {
+            "icao": "LFBO"
+          },
+          "is_error": false,
+          "duration_s": 0.32,
+          "result_preview": "{\"icaoId\":\"LFBO\",\"receiptTime\":\"2026-12-25T12:02:18.547Z\",\"obsTime\":1798200000,\"reportTime\":\"2026-12-25T12:00:00.000Z\",\"temp\":6,\"dewp\":6,\"wdir\":250,\"wspd\":3,\"visib\":\"6+\",\"altim\":1032,\"qcField\":2,\"metarType\":\"METAR\",\"rawOb\":\"METAR LFBO 251200Z AUTO 25003KT 180V300 9999 OVC003 06/06 Q1032\",\"lat\":43.62"
+        },
+        {
+          "name": "metar_taf__get_metar_decoded",
+          "arguments": {
+            "icao": "LEMD"
+          },
+          "is_error": false,
+          "duration_s": 0.18,
+          "result_preview": "{\"icaoId\":\"LEMD\",\"receiptTime\":\"2026-12-25T12:04:25.865Z\",\"obsTime\":1798200000,\"reportTime\":\"2026-12-25T12:00:00.000Z\",\"temp\":10,\"dewp\":3,\"wdir\":\"VRB\",\"wspd\":2,\"visib\":\"6+\",\"altim\":1033,\"qcField\":16,\"metarType\":\"METAR\",\"rawOb\":\"METAR LEMD 251200Z VRB02KT CAVOK 10/03 Q1033 NOSIG\",\"lat\":40.466,\"lon\":-"
+        },
+        {
+          "name": "metar_taf__get_taf_decoded",
+          "arguments": {
+            "icao": "LFBO"
+          },
+          "is_error": false,
+          "duration_s": 0.28,
+          "result_preview": "{\"icao\":\"LFBO\",\"name\":\"Toulouse/Blagnac Arpt\",\"issued\":\"25 Dec 11:00 UTC\",\"forecast\":[\"25 Dec 12:00 to 13:00 UTC: wind 310° 6 kt, visibility 6000 m, ceiling 200 ft\",\"40 % chance, at times, 25 Dec 12:00 to 13:00 UTC: visibility 3000 m, brume (mist)\",\"changing 25 Dec 13:00 to 15:00, then until 25 Dec "
+        },
+        {
+          "name": "metar_taf__get_taf_decoded",
+          "arguments": {
+            "icao": "LEMD"
+          },
+          "is_error": false,
+          "duration_s": 0.17,
+          "result_preview": "{\"icao\":\"LEMD\",\"name\":\"Madrid/Barajas Arpt\",\"issued\":\"25 Dec 11:00 UTC\",\"forecast\":[\"25 Dec 12:00 to 26 Dec 18:00 UTC: wind variable 4 kt, visibility 10 km or more, no ceiling\"],\"taf\":\"TAF LEMD 251100Z 2512/2618 VRB04KT CAVOK TX16/2515Z TNM01/2606Z\"}"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LFBO",
+            "hours_ahead": 2
+          },
+          "is_error": true,
+          "duration_s": 0.03,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFBO could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LEMD",
+            "hours_ahead": 2
+          },
+          "is_error": true,
+          "duration_s": 0.03,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LEMD could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "11-fr-alternate",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "fuel_altn__find_alternates",
+        "fuel_altn__find_alternates"
+      ],
+      "tool_errors": 0,
+      "iterations": 4,
+      "duration_s": 41.1,
+      "prompt_tokens": 29690,
+      "completion_tokens": 666,
+      "answer": "Pour un atterrissage à Marseille (LFML) en A320, voici les terrains de dégagement recommandés selon la météo actuelle :\n\n**Meilleure option : LFTW - Nîmes-Arles-Camargue Airport**\n- Distance : 39,6 nm au nord-ouest\n- Temps de vol : 21 min\n- Verdict : au-dessus des minima\n- Météo : visibilité 10 km ou plus, pas de plafond\n- Terrain : 8 005 pieds\n\n**Autres options :**\n- LFTH (Toulon-Hyères) : 45,7 nm, 21 min, terrain 6 955 pieds\n- LFMT (Montpellier) : 55,0 nm, 23 min, terrain 8 530 pieds\n- LFMU (Béziers) : 81,4 nm, 26 min, terrain 6 562 pieds\n- LFMN (Nice) : 88,2 nm, 27 min, terrain 9 721 pieds\n\nTous ces aéroports sont actuellement au-dessus des minima (plafond 600 pieds, visibilité 1 500 m pour un terrain de dégagement).",
+      "calls": [
+        {
+          "name": "fuel_altn__find_alternates",
+          "arguments": {
+            "destination": "MRS",
+            "aircraft_type": "A320"
+          },
+          "is_error": false,
+          "duration_s": 4.45,
+          "result_preview": "{\"destination\":\"LFML\",\"arrival\":\"25 Dec 12:08 UTC\",\"minima\":\"ceiling 600 ft, visibility 1500 m (simplified, for an alternate)\",\"alternates\":[{\"airport\":\"LFTW\",\"name\":\"Nîmes-Arles-Camargue Airport\",\"time\":\"25 Dec 12:29 UTC\",\"verdict\":\"above minima\",\"forecast\":[\"main forecast: visibility 10 km or more"
+        },
+        {
+          "name": "fuel_altn__find_alternates",
+          "arguments": {
+            "destination": "MRS",
+            "aircraft_type": "A320"
+          },
+          "is_error": false,
+          "duration_s": 0.17,
+          "result_preview": "{\"destination\":\"LFML\",\"arrival\":\"25 Dec 12:08 UTC\",\"minima\":\"ceiling 600 ft, visibility 1500 m (simplified, for an alternate)\",\"alternates\":[{\"airport\":\"LFTW\",\"name\":\"Nîmes-Arles-Camargue Airport\",\"time\":\"25 Dec 12:29 UTC\",\"verdict\":\"above minima\",\"forecast\":[\"main forecast: visibility 10 km or more"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "12-fr-name-lookup",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "metar_taf__get_metar_decoded"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 8.6,
+      "prompt_tokens": 13247,
+      "completion_tokens": 138,
+      "answer": "METAR LEMD 251200Z :\n- Vent : VRB02KT (variable, 2 nœuds)\n- Visibilité : 6+ (plus de 10 km)\n- Ciel : CAVOK (ciel dégagé)\n- Température : 10°C\n- Point de rosée : 3°C\n- Altimètre : 1033 hPa\n- Catégorie de vol : VFR",
+      "calls": [
+        {
+          "name": "metar_taf__get_metar_decoded",
+          "arguments": {
+            "icao": "LEMD"
+          },
+          "is_error": false,
+          "duration_s": 0.15,
+          "result_preview": "{\"icaoId\":\"LEMD\",\"receiptTime\":\"2026-12-25T12:04:25.865Z\",\"obsTime\":1798200000,\"reportTime\":\"2026-12-25T12:00:00.000Z\",\"temp\":10,\"dewp\":3,\"wdir\":\"VRB\",\"wspd\":2,\"visib\":\"6+\",\"altim\":1033,\"qcField\":16,\"metarType\":\"METAR\",\"rawOb\":\"METAR LEMD 251200Z VRB02KT CAVOK 10/03 Q1033 NOSIG\",\"lat\":40.466,\"lon\":-"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "13-fr-landing",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "metar_taf__check_landing_weather",
+        "notam__get_notams",
+        "fuel_altn__find_alternates"
+      ],
+      "tool_errors": 1,
+      "iterations": 2,
+      "duration_s": 39.0,
+      "prompt_tokens": 14209,
+      "completion_tokens": 745,
+      "answer": "Oui, l'atterrissage à Toulouse (LFBO) est possible vers 23h UTC, mais avec des réserves.\n\n**Verdict : Above minima, with a risk of going below**\n\n**Conditions à 23h UTC (TAF LFBO 241803Z) :**\n- Visibilité : 10 km ou plus, plafond 500 ft → au-dessus des minima\n- À certains moments jusqu'à 11h00 UTC le 25 déc : visibilité 3000 m, plafond 200 ft, brume → aux limites des minima\n- 40 % de chance, jusqu'à 10h00 UTC le 25 déc : visibilité 400 m, ciel couvert, brouillard → en dessous des minima\n\n**Minima ILS CAT I (assumés) :**\n- Plafond : 200 ft\n- Visibilité : 800 m\n\n**Météo observée (METAR 21:00 UTC) :**\n- Visibilité : 5000 m, plafond 200 ft, brume → aux limites des minima\n\n**Risques :**\n- Brouillard possible avec visibilité 400 m (en dessous des minima)\n- Risque de dégradation vers 10-11h UTC le 25 décembre\n\n**Alternates disponibles (si nécessaire) :**\n1. **LFMK** (Carcassonne) : 48 nm, 22 min, piste 6726 ft\n2. **LFBT** (Tarbes-Lourdes) : 66 nm, 24 min, piste 9843 ft\n3. **LFBP** (Pau) : 79 nm, 26 min, piste 8202 ft\n4. **LFMP** (Perpignan) : 85 nm, 27 min, piste 8202 ft\n5. **LFMU** (Béziers) : 89 nm, 27 min, piste 6562 ft\n\n**Recommandation :**\nSurveillez l'évolution du brouillard. Si la visibilité descend sous 800 m ou le plafond sous 200 ft, utilisez un alternate. Prévoyez un alternate si la météo se dégrade.",
+      "calls": [
+        {
+          "name": "metar_taf__check_landing_weather",
+          "arguments": {
+            "airport": "TLS",
+            "arrival_utc": "2026-12-24 23:00"
+          },
+          "is_error": false,
+          "duration_s": 0.55,
+          "result_preview": "{\"airport\":\"LFBO\",\"name\":\"Toulouse/Blagnac Arpt\",\"time\":\"24 Dec 23:00 UTC\",\"verdict\":\"above minima, with a risk of going below\",\"forecast\":[\"main forecast: visibility 10 km or more, ceiling 500 ft: above minima\",\"at times, until 25 Dec 11:00 UTC: visibility 3000 m, ceiling 200 ft, brume (mist): righ"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "TLS",
+            "hours_ahead": 3
+          },
+          "is_error": true,
+          "duration_s": 0.55,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFBO could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "fuel_altn__find_alternates",
+          "arguments": {
+            "destination": "TLS",
+            "aircraft_type": "A320",
+            "arrival_utc": "2026-12-24 23:00",
+            "max_results": 5
+          },
+          "is_error": false,
+          "duration_s": 0.55,
+          "result_preview": "{\"destination\":\"LFBO\",\"arrival\":\"24 Dec 23:00 UTC\",\"minima\":\"ceiling 600 ft, visibility 1500 m (simplified, for an alternate)\",\"alternates\":[{\"airport\":\"LFMK\",\"name\":\"Carcassonne Salvaza Airport\",\"time\":\"24 Dec 23:22 UTC\",\"verdict\":\"above minima\",\"forecast\":[\"main forecast: visibility 10 km or more,"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "14-fr-follow-up-alternate",
+      "passed": false,
+      "tools_ok": false,
+      "facts_ok": true,
+      "missing_tool_groups": [
+        [
+          "fuel_altn__find_alternates"
+        ]
+      ],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [],
+      "tool_errors": 0,
+      "iterations": 1,
+      "duration_s": 22.3,
+      "prompt_tokens": 8257,
+      "completion_tokens": 454,
+      "answer": "Si la météo à Toulouse (LFBO) se dégrade, voici les alternates disponibles pour un A320, classées par distance et par verdict météo :\n\n**Meilleures options (toutes \"above minima\") :**\n\n1. **LFMK - Carcassonne Salvaza** (48 nm, 22 min)\n   - Piste : 6726 ft\n   - Visibilité : 10 km ou plus, aucun plafond\n   - Direction : sud-est\n\n2. **LFBT - Tarbes-Lourdes-Pyrénées** (66 nm, 24 min)\n   - Piste : 9843 ft\n   - Visibilité : 10 km ou plus, aucun plafond\n   - Direction : sud-ouest\n\n3. **LFBP - Pau Pyrénées** (79 nm, 26 min)\n   - Piste : 8202 ft\n   - Visibilité : 10 km ou plus, aucun plafond\n   - Direction : ouest\n\n4. **LFMP - Perpignan-Rivesaltes** (85 nm, 27 min)\n   - Piste : 8202 ft\n   - Visibilité : 10 km ou plus, aucun plafond\n   - Direction : sud-est\n\n5. **LFMU - Béziers Vias** (89 nm, 27 min)\n   - Piste : 6562 ft\n   - Visibilité : 10 km ou plus, aucun plafond\n   - Direction : est\n\n**Recommandation opérationnelle :**\n- **LFMK (Carcassonne)** est le plus proche et le plus rapide à atteindre\n- **LFBT (Tarbes-Lourdes)** a la piste la plus longue (9843 ft)\n- Toutes les alternatives sont actuellement \"above minima\" avec une visibilité de 10 km ou plus\n\n**Note :** Ces alternatives sont valides pour un atterrissage d'urgence. Vérifiez toujours les NOTAMs et la météo en temps réel avant de les utiliser.",
+      "calls": [],
+      "error": null
+    },
+    {
+      "id": "15-fr-follow-up-fuel",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "fuel_altn__estimate_trip_fuel"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 23.1,
+      "prompt_tokens": 17833,
+      "completion_tokens": 383,
+      "answer": "**Estimation carburant vol MAD-TLS (A320) :**\n\n**Distance :** 289,5 nm (grand cercle)\n**Temps de vol estimé :** 56 minutes\n\n**Décomposition carburant (kg) :**\n- Taxi : 200 kg\n- Vol (trip) : 2 314 kg\n- Contingence (5%) : 116 kg\n- Alternate (Carcassonne LFMK) : 905 kg\n- Réserve finale (30 min) : 1 250 kg\n- **TOTAL BLOCK : 4 784 kg**\n\n**Capacité réservoir A320 :** 18 700 kg\n**Carburant disponible :** Oui (4 784 kg < 18 700 kg)\n\n**CO2 estimé :** 7 311 kg\n\n**Alternate sélectionné :** LFMK (Carcassonne)\n- Distance : 48 nm\n- Temps de vol : 22 min\n- Piste : 6 726 ft\n\n**Note :** Cette estimation utilise des hypothèses standards (cruise 450 kt TAS, 2 500 kg/h, pas de vent). Pour une estimation plus précise, il faudrait prendre en compte le vent prévu et les conditions de température.",
+      "calls": [
+        {
+          "name": "fuel_altn__estimate_trip_fuel",
+          "arguments": {
+            "departure": "MAD",
+            "destination": "TLS",
+            "aircraft_type": "A320"
+          },
+          "is_error": false,
+          "duration_s": 0.11,
+          "result_preview": "{\"aircraft\":{\"code\":\"A320\",\"name\":\"Airbus A320ceo\"},\"departure\":{\"ident\":\"LEMD\",\"name\":\"Adolfo Suárez Madrid–Barajas Airport\"},\"destination\":{\"ident\":\"LFBO\",\"name\":\"Toulouse-Blagnac Airport\"},\"great_circle_nm\":289.5,\"est_flight_time_min\":56,\"fuel_kg\":{\"taxi\":200,\"trip\":2314,\"contingency\":116,\"altern"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "16-fr-source-down",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "airport_data__get_airport",
+        "flight_tracking__aircraft_in_area"
+      ],
+      "tool_errors": 1,
+      "iterations": 2,
+      "duration_s": 17.7,
+      "prompt_tokens": 19104,
+      "completion_tokens": 314,
+      "answer": "Je n'ai pas pu récupérer les données de trafic en temps réel autour de Toulouse en raison d'un problème de connexion (timeout).\n\n**Données disponibles :**\n- **Aéroport :** LFBO (Toulouse-Blagnac)\n- **Coordonnées :** 43.629°N, 1.364°E\n- **Altitude :** 499 ft\n- **Pistes :** 2 pistes ouvertes\n- **Piste la plus longue :** 11 483 ft\n\n**Pour obtenir le trafic actuel :**\nEssayez de relancer la requête dans quelques minutes, ou utilisez une autre source de données de trafic si disponible.\n\n**Note :** Le service OpenSky peut être soumis à des limitations de débit (rate-limited) pour l'accès anonyme. Si vous rencontrez des erreurs de débit, attendez quelques minutes avant de réessayer.",
+      "calls": [
+        {
+          "name": "airport_data__get_airport",
+          "arguments": {
+            "code": "TLS"
+          },
+          "is_error": false,
+          "duration_s": 0.56,
+          "result_preview": "{\"ident\":\"LFBO\",\"icao\":\"LFBO\",\"iata\":\"TLS\",\"name\":\"Toulouse-Blagnac Airport\",\"type\":\"large_airport\",\"lat\":43.629101,\"lon\":1.36382,\"elevation_ft\":499,\"country\":\"FR\",\"region\":\"FR-OCC\",\"municipality\":\"Toulouse/Blagnac\",\"scheduled_service\":true,\"runway_count\":2,\"longest_runway_ft\":11483}"
+        },
+        {
+          "name": "flight_tracking__aircraft_in_area",
+          "arguments": {
+            "center_lat": 43.62,
+            "center_lon": 1.37,
+            "radius_nm": 50,
+            "max_results": 25
+          },
+          "is_error": true,
+          "duration_s": 0.59,
+          "result_preview": "ERROR: Error executing tool aircraft_in_area: OpenSky request failed: ConnectTimeout"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "17-iata-route",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "fuel_altn__prepare_flight",
+        "notam__get_notams",
+        "notam__get_notams",
+        "metar_taf__get_metar",
+        "metar_taf__get_metar",
+        "metar_taf__get_metar"
+      ],
+      "tool_errors": 2,
+      "iterations": 4,
+      "duration_s": 58.8,
+      "prompt_tokens": 30156,
+      "completion_tokens": 1039,
+      "answer": "Flight TLS-ORY 06:00 UTC 25 Dec A350:\n\n**Departure (TLS/LFBO):**\n- METAR 24 Dec 21:00Z: 09003KT, visibility 5000m, BR (mist), OVC002, temp/dew 07/07, Q1033\n- Forecast risk: until 11:00 UTC visibility drops to 3000m with mist (right at minima), 40% chance of fog below minima until 10:00 UTC\n- Verdict: above minima, but with risk of going below\n\n**Destination (ORY/LFPO):**\n- METAR 24 Dec 21:00Z: 25009KT, CAVOK, 09/08, Q1027\n- Forecast at 06:55 UTC: visibility 10km+, ceiling 800ft\n- Verdict: above minima\n\n**Alternate (EBOS):**\n- 149 nm north, 34 min flight time\n- METAR 24 Dec 20:50Z: 25019KT, visibility 6000m, SCT003 BKN004 BKN006, 12/11, Q1022\n- Forecast: visibility 8km, ceiling 1500ft\n- Verdict: above minima\n\n**Fuel:**\n- Total block: 12,189 kg (within capacity)\n- Trip: 5,306 kg, contingency: 265 kg, alternate: 3,318 kg, final reserve: 2,900 kg\n\n**Summary:** Departure has a weather risk with possible fog below minima until 10:00 UTC. Destination and alternate are forecast above minima. Fuel is sufficient.",
+      "calls": [
+        {
+          "name": "fuel_altn__prepare_flight",
+          "arguments": {
+            "departure": "TLS",
+            "destination": "ORY",
+            "departure_utc": "2026-12-25 06:00",
+            "aircraft_type": "A350"
+          },
+          "is_error": false,
+          "duration_s": 0.05,
+          "result_preview": "{\"aircraft\":\"Airbus A350-900\",\"distance_nm\":309.0,\"flight_time_min\":55,\"departure\":{\"airport\":\"LFBO\",\"name\":\"Toulouse/Blagnac Arpt\",\"time\":\"25 Dec 06:00 UTC\",\"verdict\":\"above minima, with a risk of going below\",\"forecast\":[\"main forecast: visibility 10 km or more, ceiling 500 ft: above minima\",\"at t"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "TLS",
+            "hours_ahead": 24
+          },
+          "is_error": true,
+          "duration_s": 0.02,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFBO could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "ORY",
+            "hours_ahead": 24
+          },
+          "is_error": true,
+          "duration_s": 0.02,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFPO could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "metar_taf__get_metar",
+          "arguments": {
+            "icao": "TLS"
+          },
+          "is_error": false,
+          "duration_s": 0.03,
+          "result_preview": "METAR LFBO 242100Z AUTO 09003KT 040V140 5000 BR OVC002 07/07 Q1033"
+        },
+        {
+          "name": "metar_taf__get_metar",
+          "arguments": {
+            "icao": "ORY"
+          },
+          "is_error": false,
+          "duration_s": 0.03,
+          "result_preview": "METAR LFPO 242100Z 25009KT CAVOK 09/08 Q1027 NOSIG"
+        },
+        {
+          "name": "metar_taf__get_metar",
+          "arguments": {
+            "icao": "EBOS"
+          },
+          "is_error": false,
+          "duration_s": 0.03,
+          "result_preview": "METAR EBOS 242050Z 25019KT 6000 SCT003 BKN004 BKN006 12/11 Q1022 BECMG SCT004 BKN007"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "18-fr-flight",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "fuel_altn__prepare_flight",
+        "notam__get_notams",
+        "notam__get_notams",
+        "airport_data__find_airport",
+        "airport_data__find_airport",
+        "fuel_altn__prepare_flight",
+        "notam__get_notams"
+      ],
+      "tool_errors": 4,
+      "iterations": 5,
+      "duration_s": 79.8,
+      "prompt_tokens": 38599,
+      "completion_tokens": 1438,
+      "answer": "Le vol Bordeaux (LFBD) vers Bruxelles (EBBR) demain matin à 07:00 UTC en B737 est **partiellement jouable** mais avec des réserves importantes :\n\n**Départ LFBD (Bordeaux/Mérignac) :**\n- Verdict : **at times below minima** (en dessous des minima à certains moments)\n- Prévisions TAF :\n  - Principale : visibilité 10 km, plafond 1000 ft → au-dessus des minima\n  - Jusqu'à 12:00 UTC : visibilité 3000 m, plafond 300 ft, brume → au-dessus des minima\n  - 30% de chance jusqu'à 10:00 UTC : visibilité 500 m, ciel couvert, brouillard → **en dessous des minima**\n- Minima ILS CAT I : plafond 200 ft, visibilité 800 m\n\n**Arrivée EBBR (Bruxelles) :**\n- Verdict : **above minima** (au-dessus des minima)\n- Prévisions TAF : visibilité 8000 m, plafond 1200-1700 ft → au-dessus des minima\n- Minima ILS CAT I : plafond 200 ft, visibilité 800 m\n\n**Carburant :**\n- Consommation totale estimée : 5655 kg\n- Capacité : suffisante\n- Temps de vol : 73 minutes\n\n**Aéroport de repli (alternate) :**\n- EBBOS (Ostend-Bruges) : 63 nm à l'ouest, au-dessus des minima\n\n**Conclusion :** Le vol est techniquement possible mais le départ de Bordeaux présente un risque de conditions en dessous des minima jusqu'à 10:00 UTC. Il serait prudent de vérifier les conditions réelles avant le décollage.",
+      "calls": [
+        {
+          "name": "fuel_altn__prepare_flight",
+          "arguments": {
+            "departure": "LFBO",
+            "destination": "EBBR",
+            "departure_utc": "2026-12-25 07:00",
+            "aircraft_type": "B737"
+          },
+          "is_error": true,
+          "duration_s": 0.0,
+          "result_preview": "ERROR: LFBO is Toulouse-Blagnac Airport (Toulouse/Blagnac), which the user did not mention. Pass each airport exactly as the user wrote it. If LFBO is really the one, call again."
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LFBO",
+            "hours_ahead": 24
+          },
+          "is_error": true,
+          "duration_s": 0.0,
+          "result_preview": "ERROR: LFBO is Toulouse-Blagnac Airport (Toulouse/Blagnac), which the user did not mention. Pass each airport exactly as the user wrote it. If LFBO is really the one, call again."
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "EBBR",
+            "hours_ahead": 24
+          },
+          "is_error": true,
+          "duration_s": 0.02,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for EBBR could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        },
+        {
+          "name": "airport_data__find_airport",
+          "arguments": {
+            "query": "Bordeaux",
+            "limit": 5
+          },
+          "is_error": false,
+          "duration_s": 0.31,
+          "result_preview": "{\"ident\":\"LFBD\",\"icao\":\"LFBD\",\"iata\":\"BOD\",\"name\":\"Bordeaux–Mérignac Airport\",\"type\":\"large_airport\",\"municipality\":\"Bordeaux\",\"country\":\"FR\",\"lat\":44.82865,\"lon\":-0.715356}\n{\"ident\":\"LFCS\",\"icao\":\"LFCS\",\"iata\":\"\",\"name\":\"Aérodrome de Bordeaux-Léognan-Saucats\",\"type\":\"small_airport\",\"municipality\":\""
+        },
+        {
+          "name": "airport_data__find_airport",
+          "arguments": {
+            "query": "Bruxelles",
+            "limit": 5
+          },
+          "is_error": false,
+          "duration_s": 0.31,
+          "result_preview": "{\"ident\":\"EBBR\",\"icao\":\"EBBR\",\"iata\":\"BRU\",\"name\":\"Brussels Airport\",\"type\":\"large_airport\",\"municipality\":\"Zaventem\",\"country\":\"BE\",\"lat\":50.901402,\"lon\":4.48444}"
+        },
+        {
+          "name": "fuel_altn__prepare_flight",
+          "arguments": {
+            "departure": "LFBD",
+            "destination": "EBBR",
+            "departure_utc": "2026-12-25 07:00",
+            "aircraft_type": "B737"
+          },
+          "is_error": false,
+          "duration_s": 0.06,
+          "result_preview": "{\"aircraft\":\"Boeing 737-800\",\"distance_nm\":420.2,\"flight_time_min\":73,\"departure\":{\"airport\":\"LFBD\",\"name\":\"Bordeaux/Mérignac Arpt\",\"time\":\"25 Dec 07:00 UTC\",\"verdict\":\"at times below minima\",\"forecast\":[\"main forecast: visibility 10 km or more, ceiling 1000 ft: above minima\",\"at times, until 25 Dec"
+        },
+        {
+          "name": "notam__get_notams",
+          "arguments": {
+            "icao": "LFBD",
+            "hours_ahead": 24
+          },
+          "is_error": true,
+          "duration_s": 0.02,
+          "result_preview": "ERROR: Error executing tool get_notams: NOTAMs for LFBD could not be checked: their status is UNKNOWN, which is not the same as no NOTAMs. The keyless backend (NAV CANADA) only covers Canadian airports (CY*/CZ*). For other airports the server needs free FAA NOTAM API credentials in the environment v"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "19-fr-follow-up-later",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "fuel_altn__prepare_flight"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 28.7,
+      "prompt_tokens": 18763,
+      "completion_tokens": 553,
+      "answer": "Si vous partez à 09:00 UTC (deux heures plus tard), la situation s'améliore légèrement :\n\n**Départ LFBD (Bordeaux/Mérignac) à 09:00 UTC :**\n- Verdict : **at times below minima** (toujours avec des périodes en dessous des minima)\n- Prévisions TAF :\n  - Principale : visibilité 10 km, plafond 1000 ft → au-dessus des minima\n  - Jusqu'à 12:00 UTC : visibilité 3000 m, plafond 300 ft, brume → au-dessus des minima\n  - 30% de chance jusqu'à 10:00 UTC : visibilité 500 m, brouillard → **en dessous des minima**\n- Le risque de brouillard persiste jusqu'à 10:00 UTC\n\n**Arrivée EBBR (Bruxelles) à 10:13 UTC :**\n- Verdict : **above minima** (au-dessus des minima)\n- Prévisions TAF : visibilité 8000 m, plafond 1200-1700 ft → au-dessus des minima\n\n**Aéroport de repli (alternate) :**\n- LFQQ (Lille) : 56 nm à l'ouest, au-dessus des minima\n\n**Carburant :**\n- Consommation totale : 5614 kg (légèrement inférieur)\n- Capacité : suffisante\n- Temps de vol : 73 minutes\n\n**Conclusion :** En partant à 09:00 UTC, vous évitez la période de brouillard la plus critique (jusqu'à 10:00 UTC), mais le verdict \"at times below minima\" persiste pour le départ. L'arrivée à Bruxelles reste favorable. C'est légèrement plus jouable qu'à 07:00 UTC, mais il faut surveiller les conditions réelles avant le décollage.",
+      "calls": [
+        {
+          "name": "fuel_altn__prepare_flight",
+          "arguments": {
+            "departure": "LFBD",
+            "destination": "EBBR",
+            "departure_utc": "2026-12-25 09:00",
+            "aircraft_type": "B737"
+          },
+          "is_error": false,
+          "duration_s": 0.05,
+          "result_preview": "{\"aircraft\":\"Boeing 737-800\",\"distance_nm\":420.2,\"flight_time_min\":73,\"departure\":{\"airport\":\"LFBD\",\"name\":\"Bordeaux/Mérignac Arpt\",\"time\":\"25 Dec 09:00 UTC\",\"verdict\":\"at times below minima\",\"forecast\":[\"main forecast: visibility 10 km or more, ceiling 1000 ft: above minima\",\"at times, until 25 Dec"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "20-fr-follow-up-runway",
+      "passed": true,
+      "tools_ok": true,
+      "facts_ok": true,
+      "missing_tool_groups": [],
+      "missing_facts": [],
+      "wrong_facts": [],
+      "misnamed_airports": [],
+      "unsupported_figures": [],
+      "tools_called": [
+        "airport_data__list_runways"
+      ],
+      "tool_errors": 0,
+      "iterations": 2,
+      "duration_s": 10.9,
+      "prompt_tokens": 20711,
+      "completion_tokens": 200,
+      "answer": "À Bruxelles (EBBR), la piste la plus longue est :\n\n**Piste 07L/25R :**\n- Longueur : **11 936 pieds** (3 638 mètres)\n- Largeur : 148 pieds\n- Surface : ASP (asphalte)\n- Éclairée : oui\n- Orientation : 65° vrai\n\n**Autres pistes :**\n- 07R/25L : 10 535 pieds\n- 01/19 : 9 800 pieds\n\nLa piste 07L/25R est donc la plus longue et conviendra pour un B737.",
+      "calls": [
+        {
+          "name": "airport_data__list_runways",
+          "arguments": {
+            "code": "EBBR"
+          },
+          "is_error": false,
+          "duration_s": 0.02,
+          "result_preview": "{\"le_ident\":\"07L\",\"he_ident\":\"25R\",\"length_ft\":11936,\"width_ft\":148,\"surface\":\"ASP\",\"lighted\":true,\"closed\":false,\"le_heading_deg_true\":65.0,\"hard_surface\":true}\n{\"le_ident\":\"07R\",\"he_ident\":\"25L\",\"length_ft\":10535,\"width_ft\":148,\"surface\":\"ASP\",\"lighted\":true,\"closed\":false,\"le_heading_deg_true\":70"
+        }
+      ],
+      "error": null
+    }
+  ]
+}

@@ -9,9 +9,13 @@
 - [x] `notam` MCP server: shared ICAO parser, Q-code decoding, criticality flag; NAV CANADA (keyless, Canada only) and FAA NOTAM API (credentials) backends
 - [x] `airport-data` MCP server (OurAirports CSVs, cached 30 days)
 - [x] `flight-tracking` MCP server (OpenSky Network, optional OAuth2)
-- [x] `fuel-altn` MCP server (great-circle + aircraft cruise table, alternates ranked by live METAR)
+- [x] `fuel-altn` MCP server (great-circle + aircraft cruise table, alternates near the destination)
 - [x] Orchestrator: tool-calling loop over all five servers, any OpenAI-compatible API (local Ollama by default, Groq)
 - [x] Eval runner over `examples/scenarios.json`, results in `docs/eval/`
+- [x] Conversations: follow-up questions keep the flight being discussed
+- [x] `check_landing_weather` and `prepare_flight`: TAF at the right time against approach minima, computed in code
+- [x] Callsigns, times and figures of an answer looked up in the tool results before it is shown
+- [x] Recorded weather, so eval scenarios have the same right answer every day
 - [x] `docker-compose.yml` for local end-to-end
 - [ ] 30-second demo GIF
 
@@ -29,7 +33,10 @@
 
 ## v0.3 — Aeronautical depth
 
-- [ ] METAR/TAF decoder built-in (not just raw text; v0.1 adds visibility in metres and ceiling)
+- [x] METARs and TAFs in plain words (metres, ceilings, weather, UTC times) on top of the API's decoding
+- [x] Alternates judged on their TAF at the diversion time, not on the current METAR
+- [ ] Part-CAT (airline) rules for reading a TAF, checked at the source
+- [ ] Real approach minima per runway instead of an assumed ILS CAT I
 - [x] Q-code lookup table for NOTAMs
 - [x] Aircraft type performance tables (A320/A330/A350/B737/B777/ATR72...) in `fuel_altn/aircraft.json`
 - [ ] Equal-time-point and Point-of-no-return calculators for ETOPS routes
