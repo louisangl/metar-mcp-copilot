@@ -49,7 +49,7 @@ async def get_airport(code: str) -> dict[str, Any]:
     """Return the reference record for one airport.
 
     Args:
-        code: ICAO code ('LFBO') or IATA code ('TLS').
+        code: Airport as the user wrote it: 'LFBO', 'TLS' or 'Toulouse'.
 
     Returns:
         ident, icao, iata, name, type (large_airport, medium_airport, ...), lat, lon
@@ -84,7 +84,7 @@ async def list_runways(code: str, include_closed: bool = False) -> list[dict[str
     """List an airport's runways, longest first.
 
     Args:
-        code: ICAO code ('LFBO') or IATA code ('TLS').
+        code: Airport as the user wrote it: 'LFBO', 'TLS' or 'Toulouse'.
         include_closed: Also list runways marked closed (default False).
 
     Returns:

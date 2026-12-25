@@ -14,6 +14,8 @@ from typing import Any
 import httpx
 from mcp.server.mcpserver.exceptions import ToolError
 
+from metar_copilot.common import replay
+
 DEFAULT_TIMEOUT = 10.0  # seconds
 RETRY_STATUSES = frozenset({500, 502, 503, 504})
 RETRY_DELAY_S = 0.5  # one retry, GET only: public APIs fail transiently
@@ -39,7 +41,9 @@ async def request(
     for attempt in range(1, attempts + 1):
         retry = attempt < attempts
         try:
-            async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+            async with httpx.AsyncClient(
+                timeout=timeout, follow_redirects=True, transport=replay.transport()
+            ) as client:
                 r = await client.request(method, url, params=params, data=data, headers=headers)
                 r.raise_for_status()
             return r

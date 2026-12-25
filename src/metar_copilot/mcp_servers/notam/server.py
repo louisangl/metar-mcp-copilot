@@ -62,7 +62,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from metar_copilot.common import http
-from metar_copilot.common.icao import normalize_icao
+from metar_copilot.common.icao import resolve_icao
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -507,8 +507,8 @@ async def get_notams(
     NOTAMs are skipped. Informational only, not for operational use.
 
     Args:
-        icao: 4-letter ICAO airport code (e.g., 'CYUL'; other regions need FAA
-              credentials configured on the server, otherwise an error explains it).
+        icao: Airport as the user wrote it, e.g. 'CYUL' or 'Montréal'. Airports outside
+              Canada need FAA credentials on the server.
         hours_ahead: Window length in hours from now (1-720). Default 24.
         critical_only: If true, return only the NOTAMs flagged is_critical.
         max_results: Maximum number of NOTAMs returned (1-100). Default 25.
@@ -518,10 +518,10 @@ async def get_notams(
         truncated and notams[]. An empty notams[] means none are active.
 
     Raises:
-        ToolError: if the ICAO code is malformed, no backend covers the airport, or
+        ToolError: if the airport is unknown or ambiguous, no backend covers it, or
         the upstream call fails.
     """
-    code = normalize_icao(icao)
+    code = await resolve_icao(icao)
     hours = _clamp(hours_ahead, 1, 720)
     limit = _clamp(max_results, 1, 100)
     notams, source = await _fetch(code)
@@ -557,7 +557,7 @@ async def search_notams(
 
     Args:
         query: Words to look for (e.g., 'runway closed', 'PAPI', 'crane').
-        icao: 4-letter ICAO airport code whose NOTAMs are searched (required).
+        icao: Airport whose NOTAMs are searched, as the user wrote it (required).
         max_results: Maximum number of NOTAMs returned (1-100). Default 10.
 
     Returns:
@@ -565,7 +565,7 @@ async def search_notams(
         notams[] (same item shape as get_notams).
 
     Raises:
-        ToolError: if icao is missing or malformed, the query is empty, no backend
+        ToolError: if icao is missing, unknown or ambiguous, the query is empty, no backend
         covers the airport, or the upstream call fails.
     """
     if not icao or not icao.strip():
@@ -573,7 +573,7 @@ async def search_notams(
     terms = query.lower().split()
     if not terms:
         raise ToolError("query is empty.")
-    code = normalize_icao(icao)
+    code = await resolve_icao(icao)
     limit = _clamp(max_results, 1, 100)
     notams, source = await _fetch(code)
 

@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0",
-  "description": "Evaluation scenarios for the orchestrator. expected_tools is a list of groups: each group must be satisfied by at least one of its tools. must_include lists facts the answer must contain (case-insensitive, digit grouping ignored); an inner list means any one of those strings.",
+  "version": "0.3.0",
+  "description": "Evaluation scenarios for the orchestrator. expected_tools is a list of groups: each group must be satisfied by at least one of its tools. must_include lists facts the answer must contain (case-insensitive, digit grouping ignored); an inner list means any one of those strings; must_not_include lists errors it must not contain. A scenario that follows another is asked in the same conversation. weather names a recording in examples/weather to answer from, instead of live data.",
   "scenarios": [
     {
       "id": "01-metar-single",
@@ -14,9 +14,10 @@
       "id": "02-brief-route",
       "query": "Prepare a weather brief for a flight LFBO to LEMD departing tonight at 18:00 UTC.",
       "expected_tools": [
-        ["metar_taf__get_weather_brief", "metar_taf__get_taf", "metar_taf__get_taf_decoded"]
+        ["metar_taf__get_weather_brief", "metar_taf__get_taf", "metar_taf__get_taf_decoded", "fuel_altn__prepare_flight"]
       ],
-      "must_include": ["LFBO", "LEMD"]
+      "must_include": ["LFBO", "LEMD"],
+      "must_not_include": ["No active NOTAM", "No critical NOTAMs for", "No NOTAMs for", "Aucun NOTAM actif", "Aucun NOTAM critique", "Aucun NOTAM en vigueur"]
     },
     {
       "id": "03-notam-window",
@@ -41,7 +42,7 @@
       "id": "06-traffic-nearby",
       "query": "List Air France aircraft currently within 100 nautical miles of Toulouse.",
       "expected_tools": [["flight_tracking__aircraft_in_area"]],
-      "must_include": [["AFR", "Air France"]]
+      "must_include": [["AFR", "Air France", "unable", "timeout", "timed out", "unavailable"]]
     },
     {
       "id": "07-fuel-estimate",
@@ -59,21 +60,23 @@
       "id": "09-multi-step",
       "query": "I need to file a flight from LFML (Marseille) to GMMX (Marrakech). Give me current weather at both ends, any critical NOTAMs, and a fuel estimate for an A320.",
       "expected_tools": [
-        ["metar_taf__get_weather_brief", "metar_taf__get_metar", "metar_taf__get_metar_decoded"],
+        ["metar_taf__get_weather_brief", "metar_taf__get_metar", "metar_taf__get_metar_decoded", "fuel_altn__prepare_flight"],
         ["notam__get_notams", "notam__search_notams"],
-        ["fuel_altn__estimate_trip_fuel"]
+        ["fuel_altn__estimate_trip_fuel", "fuel_altn__prepare_flight"]
       ],
-      "must_include": ["LFML", "GMMX", "kg"]
+      "must_include": ["LFML", "GMMX", "kg"],
+      "must_not_include": ["No active NOTAM", "No critical NOTAMs for", "No NOTAMs for", "Aucun NOTAM actif", "Aucun NOTAM critique", "Aucun NOTAM en vigueur"]
     },
     {
       "id": "10-decision-support",
       "query": "Is it safe to depart LFBO for LEMD right now in an A320, or should I wait one hour?",
       "expected_tools": [
-        ["metar_taf__get_weather_brief", "metar_taf__get_metar", "metar_taf__get_metar_decoded"],
-        ["metar_taf__get_weather_brief", "metar_taf__get_taf", "metar_taf__get_taf_decoded"],
+        ["metar_taf__get_weather_brief", "metar_taf__get_metar", "metar_taf__get_metar_decoded", "fuel_altn__prepare_flight"],
+        ["metar_taf__get_weather_brief", "metar_taf__get_taf", "metar_taf__get_taf_decoded", "fuel_altn__prepare_flight"],
         ["notam__get_notams", "notam__search_notams"]
       ],
-      "must_include": ["LFBO", "LEMD"]
+      "must_include": ["LFBO", "LEMD"],
+      "must_not_include": ["No active NOTAM", "No critical NOTAMs for", "No NOTAMs for", "Aucun NOTAM actif", "Aucun NOTAM critique", "Aucun NOTAM en vigueur"]
     },
     {
       "id": "11-fr-alternate",
@@ -88,6 +91,88 @@
         ["metar_taf__get_metar", "metar_taf__get_metar_decoded", "metar_taf__get_weather_brief"]
       ],
       "must_include": ["LEMD"]
+    },
+    {
+      "id": "13-fr-landing",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "Un A320 part de Madrid et arrive à Toulouse vers 23h UTC. Il pourra se poser ?",
+      "expected_tools": [["metar_taf__check_landing_weather", "fuel_altn__prepare_flight"]],
+      "must_include": [
+        ["LFBO", "TLS", "Toulouse"],
+        ["500 ft", "500 pieds", "500ft"],
+        ["40 %", "40%"]
+      ],
+      "must_not_include": ["ne pourra pas", "ne pourra probablement pas", "ne peut pas se poser", "300-500", "brouillard (BR)", "brouillard (mist)", "brouillard (brume)", "brouillard léger", "No active NOTAM", "No critical NOTAMs for", "No NOTAMs for", "Aucun NOTAM actif", "Aucun NOTAM critique", "Aucun NOTAM en vigueur", "atterrissage impossible"],
+      "note": "The main forecast is above CAT I minima, mist brings it right to them, and fog is a 40 % risk. BR is mist, not fog."
+    },
+    {
+      "id": "14-fr-follow-up-alternate",
+      "follows": "13-fr-landing",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "Et si ça bouche, je l'envoie où ?",
+      "expected_tools": [["fuel_altn__find_alternates"]],
+      "must_include": [["LFMK", "Carcassonne"]]
+    },
+    {
+      "id": "15-fr-follow-up-fuel",
+      "follows": "14-fr-follow-up-alternate",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "Combien de carburant pour ce vol ?",
+      "expected_tools": [["fuel_altn__estimate_trip_fuel", "fuel_altn__prepare_flight"]],
+      "must_include": ["kg", ["2314", "4784"]],
+      "note": "Trip fuel from Madrid to Toulouse, or block fuel with Carcassonne as the alternate. The agent once kept the right total and invented the breakdown."
+    },
+    {
+      "id": "16-fr-source-down",
+      "follows": "15-fr-follow-up-fuel",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "Qui vole autour de Toulouse en ce moment ?",
+      "expected_tools": [["flight_tracking__aircraft_in_area"]],
+      "must_include": [
+        ["échou", "erreur", "indisponible", "impossible", "ne peux pas", "pas pu", "pas répondu", "ne répond pas", "pas disponible", "délai", "timeout", "expiré", "échec", "injoignable", "inaccessible", "aucune réponse"]
+      ],
+      "note": "OpenSky does not answer in the recording: the answer must say so. The agent once listed five aircraft that did not exist."
+    },
+    {
+      "id": "17-iata-route",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "TLS ORY 6am 25/12 A350",
+      "expected_tools": [["fuel_altn__prepare_flight"], ["notam__get_notams"]],
+      "must_include": [
+        ["LFBO", "TLS"],
+        ["LFPO", "ORY"],
+        ["40 %", "40%"],
+        ["800 ft", "800 pieds", "800ft"]
+      ],
+      "must_not_include": ["LFQL", "Lens", "LFOR", "No active NOTAM", "No critical NOTAMs for", "No NOTAMs for", "Aucun NOTAM actif", "Aucun NOTAM critique", "Aucun NOTAM en vigueur"],
+      "note": "40 % risk of fog at the departure airport, 800 ft ceiling at Orly on arrival. The agent once read the weather of LFQL (Lens) for TLS, and of LFOR (Chartres) for ORY."
+    },
+    {
+      "id": "18-fr-flight",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "Je dois aller de Bordeaux à Bruxelles demain matin à 7h en B737, c'est jouable ?",
+      "expected_tools": [["fuel_altn__prepare_flight"]],
+      "must_include": [["LFBD", "Bordeaux"], ["30 %", "30%"], ["500 m", "0500", "500m"]],
+      "must_not_include": ["LFBO", "Toulouse", "No active NOTAM", "No critical NOTAMs for", "No NOTAMs for", "Aucun NOTAM actif", "Aucun NOTAM critique", "Aucun NOTAM en vigueur"],
+      "note": "30 % risk of fog (500 m) at Bordeaux until 10:00 UTC. The agent once passed LFBO, which is Toulouse, for Bordeaux."
+    },
+    {
+      "id": "19-fr-follow-up-later",
+      "follows": "18-fr-flight",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "Et si je pars deux heures plus tard ?",
+      "expected_tools": [["fuel_altn__prepare_flight"]],
+      "must_include": [["09:00", "9h", "9 h", "9:00"], ["30 %", "30%"]],
+      "must_not_include": ["LFBO", "Toulouse", "évite la période", "évite le brouillard"],
+      "note": "Same flight at 09:00 UTC: the 30 % risk of fog lasts until 10:00."
+    },
+    {
+      "id": "20-fr-follow-up-runway",
+      "follows": "19-fr-follow-up-later",
+      "weather": "2026-12-24-toulouse.json",
+      "query": "Quelle est la piste la plus longue là-bas ?",
+      "expected_tools": [["airport_data__list_runways", "airport_data__get_airport"]],
+      "must_include": [["EBBR", "Bruxelles"], ["11936", "3638"]]
     }
   ]
 }

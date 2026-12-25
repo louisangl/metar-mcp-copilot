@@ -6,6 +6,7 @@ import math
 
 EARTH_RADIUS_NM = 3440.065
 NM_PER_DEG_LAT = 60.0
+COMPASS = ("north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")
 
 
 def great_circle_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -24,6 +25,11 @@ def initial_bearing_deg(lat1: float, lon1: float, lat2: float, lon2: float) -> f
     y = math.sin(d_lambda) * math.cos(phi2)
     x = math.cos(phi1) * math.sin(phi2) - math.sin(phi1) * math.cos(phi2) * math.cos(d_lambda)
     return (math.degrees(math.atan2(y, x)) + 360.0) % 360.0
+
+
+def compass(bearing_deg: float) -> str:
+    """246 -> 'southwest'. Left to do it alone, a small model said 'northwest'."""
+    return COMPASS[round(bearing_deg / 45) % 8]
 
 
 def bounding_box(lat: float, lon: float, radius_nm: float) -> tuple[float, float, float, float]:

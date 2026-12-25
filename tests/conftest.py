@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from metar_copilot.common import airports, http
+from metar_copilot.common import airports, http, replay
 
 FIXTURES = Path(__file__).parent / "fixtures"
+EVENING = Path(__file__).parent.parent / "examples" / "weather" / "2026-12-24-toulouse.json"
 
 
 @pytest.fixture(autouse=True)
@@ -25,3 +26,9 @@ def ourairports(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     airports.reset_cache()
     yield
     airports.reset_cache()
+
+
+@pytest.fixture
+def evening(monkeypatch: pytest.MonkeyPatch, ourairports: None) -> None:
+    """The recorded evening of 24 December 2026, 21:10 UTC: low cloud and mist at Toulouse."""
+    monkeypatch.setenv(replay.VARIABLE, str(EVENING))

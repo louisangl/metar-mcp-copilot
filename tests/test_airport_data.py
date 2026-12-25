@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -35,8 +37,113 @@ async def test_get_airport_by_iata():
 
 
 async def test_get_airport_unknown_code_raises_tool_error():
-    with pytest.raises(ToolError, match="Unknown airport code"):
+    with pytest.raises(ToolError, match="Unknown airport"):
         await get_airport("ZZZZ")
+
+
+@pytest.mark.parametrize(
+    ("text", "ident"),
+    [
+        ("LFBO", "LFBO"),
+        (" lfbo ", "LFBO"),
+        ("tls", "LFBO"),
+        ("Toulouse", "LFBO"),
+        ("TOULOUSE", "LFBO"),
+        ("Madrid", "LEMD"),  # the airline airport, not the air bases around it
+        ("Madrid-Barajas", "LEMD"),
+        ("Paris CDG", "LFPG"),
+        ("Orly", "LFPO"),  # four letters, but a name
+        ("Barcelone", "LEBL"),  # OurAirports only has Barcelona
+        ("saragosse", "LEZG"),
+        ("FR-0167", "FR-0167"),
+    ],
+)
+async def test_airports_are_found_by_code_or_clear_name(text: str, ident: str):
+    assert (await airports.load()).require(text).ident == ident
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        ("Paris", "'Paris' has several airports. Give a code: LFPG (Charles de Gaulle"),
+        ("Toulous", "'Toulous' is not the name of an airline airport. Give a code: LFBO (Toul"),
+        ("Mar", "Unknown airport: 'Mar'. Give its code"),  # not Marseille, nor Marrakesh
+    ],
+)
+async def test_a_name_is_never_a_guess(text: str, problem: str):
+    with pytest.raises(ToolError, match=re.escape(problem)):
+        (await airports.load()).require(text)
+
+
+def airport(ident: str, name: str, city: str, **fields: Any) -> airports.Airport:
+    values = {"icao": ident, "iata": "", "type": "medium_airport", "scheduled_service": True}
+    values |= {"lat": 0.0, "lon": 0.0, "elevation_ft": 0, "country": "", "region": ""}
+    return airports.Airport(
+        **{"ident": ident, "name": name, "municipality": city, **values, **fields}
+    )
+
+
+def test_names_that_once_gave_another_airport():
+    db = airports.AirportDB(
+        [
+            airport("KAPF", "Naples Municipal Airport", "Naples"),
+            airport("LIRN", "Naples International Airport", "Napoli"),
+            airport("KMSY", "Louis Armstrong New Orleans International Airport", "New Orleans"),
+            airport("LFOZ", "Orléans-Saint-Denis Airport", "Orléans", scheduled_service=False),
+            airport("LTCS", "Sanliurfa GAP Airport", "Sanliurfa"),
+            airport("AYGP", "Gusap Airport", "Gusap", iata="GAP"),
+            airport("BR-1", "Tibagi Heliport", "Tibagi", icao="SION", type="heliport"),
+            airport("LSGS", "Sion Airport", "Sion", scheduled_service=False),
+            airport("VYPU", "Pauk Airport", "Pauk", iata="PAU", scheduled_service=False),
+            airport("LFBP", "Pau Pyrénées Airport", "Pau"),
+            airport("FR-1", "Cannes Heliport", "Cannes", type="heliport"),
+        ],
+        {},
+    )
+    assert db.require("Naples").ident == "LIRN"
+    assert db.require("Pau").ident == db.require("PAU").ident == "LFBP"
+    assert db.require("Sion").ident == "LSGS"
+    assert db.require("GAP").ident == "AYGP"  # a code, written as one
+    for name in ("Orléans", "Gap", "Cannes"):
+        with pytest.raises(ToolError):
+            db.require(name)
+
+
+def test_saint_may_be_shortened():
+    db = airports.AirportDB(
+        [
+            airport("LFLL", "Lyon Saint-Exupéry Airport", "Lyon"),
+            airport("KSTL", "St. Louis Lambert International Airport", "St. Louis"),
+        ],
+        {},
+    )
+    for name in ("Lyon St Exupéry", "St-Exupéry", "Lyon Saint-Exupéry"):
+        assert db.require(name).ident == "LFLL"
+    assert db.require("St Louis").ident == db.require("Saint Louis").ident == "KSTL"
+
+
+@pytest.mark.parametrize("text", ["", "  ", "?"])
+async def test_no_name_is_not_every_airport(text: str):
+    with pytest.raises(ToolError, match="No airport given"):
+        (await airports.load()).require(text)
+
+
+def test_nearest_across_the_date_line():
+    db = airports.AirportDB(
+        [airport("NFNA", "Nausori", "Suva", lat=-18.04, lon=178.56)], {}
+    )  # fmt: skip
+    ((found, distance),) = db.nearest(-18.0, -179.5, max_distance_nm=200)
+    assert found.ident == "NFNA" and 100 < distance < 120
+    assert db.nearest(-18.0, -170.0, max_distance_nm=200) == []
+
+
+def test_city_names_point_to_one_or_several_codes():
+    assert airports.CITIES["maurice"] == ["FIMP"]  # it was Maurice Bishop, in Grenada
+    assert airports.CITIES["nagoya"][0] == "RJGG" and airports.CITIES["panama"][0] == "MPTO"
+    assert airports.CITIES["geneve"] == ["LSGG"]
+    assert airports.CITIES["londres"][:2] == ["EGLL", "EGKK"]
+    codes = [code for idents in airports.CITIES.values() for code in idents]
+    assert all(re.fullmatch(r"[A-Z]{4}", code) for code in codes)
 
 
 @pytest.mark.parametrize(

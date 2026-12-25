@@ -3,20 +3,33 @@
 from __future__ import annotations
 
 import importlib
+from itertools import pairwise
 from pathlib import Path
+from types import SimpleNamespace
+from typing import ClassVar
 
 import pytest
 from mcp import Client
 
-from metar_copilot.agent.orchestrator import SEP, SERVERS, AgentResult, ToolCallRecord
-from metar_copilot.common import airports
+from metar_copilot.agent.orchestrator import (
+    SEP,
+    SERVERS,
+    AgentResult,
+    Conversation,
+    ToolCallRecord,
+)
+from metar_copilot.common import airports, replay
 from metar_copilot.eval import (
     Scenario,
     load_scenarios,
+    main,
     misnamed_airports,
     normalize,
+    problems,
     render_markdown,
+    run_eval,
     score,
+    select,
 )
 
 SCENARIOS = Path(__file__).parent.parent / "examples" / "scenarios.json"
@@ -46,6 +59,97 @@ def test_score_tool_groups_and_facts():
     assert partial.missing_tool_groups == [["b__notam"]]
     assert partial.missing_facts == [["11483", "3500"]]
     assert partial.tool_errors == 1
+    assert problems(partial) == [
+        "Missing tools, one of: [['b__notam']]",
+        "Missing facts: [['11483', '3500']]",
+    ]
+    assert problems(ok) == []
+
+
+def test_score_fails_on_a_known_wrong_statement():
+    sc = Scenario(
+        id="x",
+        query="q",
+        expected_tools=[],
+        must_include=["LFBO"],
+        must_not_include=["brouillard (BR)"],
+    )
+    assert score(sc, result("LFBO : brume (BR)")).passed
+    wrong = score(sc, result("LFBO : Brouillard (BR)"))
+    assert not wrong.passed and wrong.wrong_facts == ["brouillard (BR)"]
+
+
+def test_a_figure_is_not_found_inside_a_longer_one():
+    sc = Scenario(id="x", query="q", expected_tools=[], must_include=["500 m"])
+    assert not score(sc, result("Minima : 600 ft, 1500 m")).passed
+    assert score(sc, result("Visibilité 500 m")).passed
+
+
+def test_french_spacing_does_not_hide_a_fact():
+    sc = Scenario(id="x", query="q", expected_tools=[], must_include=["500 ft", "40 %"])
+    assert score(sc, result("Plafond 500\u00a0ft\u202f; 40\u00a0% de brouillard.")).passed
+
+
+def test_an_unknown_scenario_is_refused(monkeypatch: pytest.MonkeyPatch):
+    argv = ["metar-copilot-eval", "--scenarios", str(SCENARIOS), "--only", "13"]
+    monkeypatch.setattr("sys.argv", argv)
+    with pytest.raises(SystemExit):
+        main()
+
+
+def test_select_brings_the_earlier_questions_of_a_conversation():
+    def scenario(id_: str, follows: str | None = None) -> Scenario:
+        return Scenario(id=id_, query="q", expected_tools=[], must_include=[], follows=follows)
+
+    scenarios = [scenario("a"), scenario("b"), scenario("c", "b"), scenario("d", "c")]
+    assert [s.id for s in select(scenarios, {"d"})] == ["b", "c", "d"]
+    assert [s.id for s in select(scenarios, {"a", "c"})] == ["a", "b", "c"]
+
+
+async def test_run_eval_shares_the_conversation_and_the_recorded_weather(
+    ourairports: None, monkeypatch: pytest.MonkeyPatch
+):
+    """Each question sees the turns it follows, and the weather file it asks for."""
+    seen: list[tuple[str, int, str | None]] = []
+
+    class FakeAgent:
+        config = SimpleNamespace(provider="test", model="fake")
+        catalog: ClassVar[list[None]] = []
+
+        async def __aenter__(self) -> FakeAgent:
+            return self
+
+        async def __aexit__(self, *exc: object) -> None: ...
+
+        async def ask(self, query: str, conversation: Conversation) -> AgentResult:
+            data = replay.recording()
+            seen.append((query, len(conversation.turns), data and data["now"]))
+            if query == "boom":
+                raise RuntimeError("model gone")
+            conversation.turns.append([{"role": "user", "content": query}])
+            return AgentResult(answer="ok")
+
+    monkeypatch.setattr("metar_copilot.eval.Orchestrator", FakeAgent)
+    weather = "2026-12-24-toulouse.json"
+    scenarios = [
+        Scenario("1", "live", [], []),
+        Scenario("2", "first", [], [], weather=weather),
+        Scenario("3", "second", [], [], weather=weather, follows="2"),
+        Scenario("4", "other", [], [], weather=weather),
+        Scenario("5", "boom", [], []),
+    ]
+    scores, meta = await run_eval(scenarios, 5, SCENARIOS.parent / "weather")
+    evening = "2026-12-24T21:10:00Z"
+    assert seen == [
+        ("live", 0, None),
+        ("first", 0, evening),
+        ("second", 1, evening),
+        ("other", 0, evening),
+        ("boom", 0, None),
+    ]
+    assert [s.passed for s in scores] == [True, True, True, True, False]
+    assert scores[-1].error == "RuntimeError: model gone"
+    assert meta["model"] == "fake"
 
 
 def test_score_without_result_fails():
@@ -77,6 +181,15 @@ async def test_scenario_file_only_references_existing_tools():
     assert len({s.id for s in scenarios}) == len(scenarios)
     referenced = {tool for s in scenarios for group in s.expected_tools for tool in group}
     assert referenced <= known, referenced - known
+
+
+def test_scenario_file_conversations_and_recordings_exist():
+    scenarios = load_scenarios(SCENARIOS)
+    for before, s in pairwise(scenarios):
+        if s.follows:  # asked right after the one it follows, about the same weather
+            assert (s.follows, s.weather) == (before.id, before.weather)
+    for s in scenarios:
+        assert s.weather is None or (SCENARIOS.parent / "weather" / s.weather).is_file()
 
 
 @pytest.mark.parametrize(

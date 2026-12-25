@@ -1,5 +1,5 @@
 # Local model for the orchestrator: qwen3.5:9b with a context window large enough
-# for the 17-tool catalog (~4k tokens) plus tool results.
+# for the 19-tool catalog (~5k tokens), the conversation and the tool results.
 #   ollama pull qwen3.5:9b
 #   ollama create metar-copilot -f ollama/Modelfile
 FROM qwen3.5:9b

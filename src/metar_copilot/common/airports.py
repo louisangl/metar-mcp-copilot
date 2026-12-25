@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import json
 import logging
 import os
 import re
@@ -36,6 +37,9 @@ DOWNLOAD_TIMEOUT = 120.0
 # Hard surfaces, as OurAirports spells them (free text, so match on prefixes).
 HARD_SURFACE_PREFIXES = ("ASP", "CON", "PEM", "BIT", "TAR", "PAV", "ASPH", "CONC")
 TYPE_RANK = {"large_airport": 3, "medium_airport": 2, "small_airport": 1}
+WORDS = re.compile(r"\w+")
+SAINT = {"st": "saint", "ste": "sainte"}
+CITY_END = re.compile(r"\s*[(,/]")  # 'Paris (Orly, Val-de-Marne)', 'Toulouse/Blagnac'
 
 
 def data_dir() -> Path:
@@ -47,6 +51,20 @@ def fold(text: str) -> str:
     """Casefold and strip accents, so 'Barajas' matches 'barajas' and 'Orléans' 'orleans'."""
     norm = unicodedata.normalize("NFKD", text.casefold())
     return "".join(c for c in norm if not unicodedata.combining(c))
+
+
+def _key(name: str) -> str:
+    """How names are compared: 'Saint-Exupéry', 'saint exupery' and 'St Exupéry' are the same."""
+    return " ".join(SAINT.get(w, w) for w in WORDS.findall(fold(name)))
+
+
+def _load_cities() -> dict[str, list[str]]:
+    """Names OurAirports does not have (Genève, Orly) or gives to several places (Naples)."""
+    table = json.loads((Path(__file__).parent / "cities.json").read_text(encoding="utf-8"))
+    return {_key(n): codes.split() for names, codes in table.items() for n in names.split(",")}
+
+
+CITIES = _load_cities()
 
 
 def _float(value: str) -> float | None:
@@ -98,6 +116,16 @@ class Airport:
     scheduled_service: bool
     keywords: str = field(default="", repr=False)
 
+    @property
+    def station(self) -> str:
+        """The code weather reports use."""
+        return self.icao or self.ident
+
+    @property
+    def words(self) -> set[str]:
+        """Every word that names it: 'toulouse', 'blagnac', 'tls'..."""
+        return set(_key(f"{self.name} {self.municipality} {self.keywords} {self.iata}").split())
+
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         del d["keywords"]
@@ -122,6 +150,10 @@ class AirportDB:
 
     @classmethod
     def from_csv(cls, directory: Path) -> AirportDB:
+        names: dict[str, list[str]] = {}
+        for name, idents in CITIES.items():
+            for ident in idents:
+                names.setdefault(ident, []).append(name)
         airports: list[Airport] = []
         with (directory / "airports.csv").open(encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
@@ -142,7 +174,9 @@ class AirportDB:
                         region=row["iso_region"],
                         municipality=row["municipality"],
                         scheduled_service=row["scheduled_service"] == "yes",
-                        keywords=row.get("keywords", ""),
+                        keywords=", ".join(
+                            filter(None, [row.get("keywords"), *names.get(row["ident"], [])])
+                        ),
                     )
                 )
         runways: dict[str, list[Runway]] = {}
@@ -168,12 +202,56 @@ class AirportDB:
         return self._by_code.get(code.strip().upper())
 
     def require(self, code: str) -> Airport:
-        airport = self.get(code)
+        """The airport for a code ('LFBO', 'TLS') or the name of just one ('Toulouse')."""
+        text = code.strip()
+        if not _key(text):
+            raise ToolError("No airport given. Give its code or its name.")
+        airport = self.get(text)
+        word = text.istitle()  # PAU is in Myanmar, Pau in France
+        if airport and airport.scheduled_service and not word:
+            return airport
+        found = self.named(text)
+        if len(found) == 1:
+            return found[0]
+        near = found
+        if not near and (airport is None or word):
+            near = self._alike(text)
+        if near:
+            problem = "has several airports" if found else "is not the name of an airline airport"
+            names = ", ".join(f"{a.ident} ({a.name})" for a in near)
+            raise ToolError(f"'{text}' {problem}. Give a code: {names}?")
         if airport is None:
-            raise ToolError(
-                f"Unknown airport code: '{code}'. Try find_airport with a name or city."
-            )
+            raise ToolError(f"Unknown airport: '{text}'. Give its code, or its name in English.")
         return airport
+
+    def named(self, text: str) -> list[Airport]:
+        """The airline airports of that city or name, never a guess: several if in doubt."""
+        key = _key(text)
+        if key in CITIES:
+            return [a for ident in CITIES[key] if (a := self.get(ident))]
+        airlines = [a for a in self.airports if a.scheduled_service and a.type in TYPE_RANK]
+        found = [
+            a
+            for a in airlines
+            if key
+            and (
+                _key(CITY_END.split(a.municipality)[0]) == key
+                or f"{_key(a.name)} ".startswith(f"{key} ")
+            )
+        ]
+        words = set(key.split())
+        if not found and len(words) > 1:  # 'Madrid-Barajas', 'Paris CDG'
+            found = [a for a in airlines if words <= a.words]
+        return found
+
+    def _alike(self, text: str) -> list[Airport]:
+        """What to suggest for a name: the same words, or nearly, but not just the same letters.
+
+        'Anvers' is in 'Danvers', and 'Le Caire' in 'Martinique Aimé Césaire'.
+        """
+        q, words = fold(text), set(_key(text).split())
+        same = [a for a in self._ranked(q, fuzzy=False) if a.type in TYPE_RANK and words <= a.words]
+        return (same or self._ranked(q, fuzzy=True))[:5]
 
     def runways_for(self, airport: Airport) -> list[Runway]:
         return self.runways.get(airport.ident, [])
@@ -184,19 +262,16 @@ class AirportDB:
         if not q:
             return []
         exact = self.get(query)
-        tokens = q.split()
-        scored = self._score(q, tokens, fuzzy=False)
-        if not scored:
-            # No substring match: tolerate spelling variants ('Marrakech' vs 'Marrakesh')
-            # on airports with scheduled service, which keeps the fuzzy pass cheap.
-            scored = self._score(q, tokens, fuzzy=True)
-        scored.sort(key=lambda s: -s[0])
-        results = [a for _, a in scored[:limit]]
+        # No substring match: tolerate spelling variants ('Marrakech' vs 'Marrakesh')
+        # on airports with scheduled service, which keeps the fuzzy pass cheap.
+        results = (self._ranked(q, fuzzy=False) or self._ranked(q, fuzzy=True))[:limit]
         if exact is not None:
             results = [exact, *[a for a in results if a is not exact][: limit - 1]]
         return results
 
-    def _score(self, q: str, tokens: list[str], *, fuzzy: bool) -> list[tuple[float, Airport]]:
+    def _ranked(self, q: str, *, fuzzy: bool) -> list[Airport]:
+        """Airports matching every word of a folded query, best first."""
+        tokens = q.split()
         scored: list[tuple[float, Airport]] = []
         for a in self.airports:
             if a.type == "closed" or (fuzzy and not a.scheduled_service):
@@ -213,7 +288,7 @@ class AirportDB:
                 score += 20
             score += 8 * TYPE_RANK.get(a.type, 0) + (5 if a.scheduled_service else 0)
             scored.append((score, a))
-        return scored
+        return [a for _, a in sorted(scored, key=lambda s: -s[0])]
 
     def nearest(
         self,
@@ -227,13 +302,17 @@ class AirportDB:
     ) -> list[tuple[Airport, float]]:
         """Closest airports of the given types, as (airport, distance_nm), nearest first."""
         box = bounding_box(lat, lon, max_distance_nm) if max_distance_nm else None
+        # The box stops at 180°, the circle does not: there, latitude alone narrows the search.
+        date_line = box is not None and (box[1] <= -180 or box[3] >= 180)
         found: list[tuple[Airport, float]] = []
         for a in self.airports:
             if types and a.type not in types:
                 continue
             if exclude and a.ident == exclude:
                 continue
-            if box and not (box[0] <= a.lat <= box[2] and box[1] <= a.lon <= box[3]):
+            if box and not box[0] <= a.lat <= box[2]:
+                continue
+            if box and not date_line and not box[1] <= a.lon <= box[3]:
                 continue
             d = great_circle_nm(lat, lon, a.lat, a.lon)
             if max_distance_nm is None or d <= max_distance_nm:

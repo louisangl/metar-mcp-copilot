@@ -192,8 +192,8 @@ async def test_get_notams_empty_result(httpx_mock: HTTPXMock):
     assert r["truncated"] is False
 
 
-async def test_get_notams_invalid_icao():
-    with pytest.raises(ToolError, match="Invalid ICAO code"):
+async def test_get_notams_ambiguous_airport(ourairports: None):
+    with pytest.raises(ToolError, match="'PARIS' has several airports"):
         await get_notams("PARIS")
 
 
