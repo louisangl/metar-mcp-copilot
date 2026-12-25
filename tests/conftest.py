@@ -18,9 +18,12 @@ def _no_retry_delay(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(http, "RETRY_DELAY_S", 0.0)
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def ourairports(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Point the airport database at the small OurAirports extract in tests/fixtures."""
+    """The airport database is the small OurAirports extract in tests/fixtures.
+
+    For every test: otherwise some pass only where the real one is already downloaded.
+    """
     monkeypatch.setenv("METAR_COPILOT_DATA_DIR", str(FIXTURES / "ourairports"))
     monkeypatch.setenv("METAR_COPILOT_OFFLINE", "1")
     airports.reset_cache()
